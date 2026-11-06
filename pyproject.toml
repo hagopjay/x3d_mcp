@@ -51,6 +51,11 @@ render = [
 
 # The Accountability Playground web service (playground/): Google sign-in and
 # Vertex AI credentials. Firestore is only for running more than one instance.
+# X3D <-> MuJoCo bridge tools (validate_scene, mjcf_to_x3d, simulate).
+# Pinned to the MuJoCo build of the browser bridge so trials agree across runtimes.
+bridge = [
+    "mujoco==3.17.0",
+]
 playground = [
     "google-auth>=2.30",
     "requests>=2.31",

@@ -1,0 +1,111 @@
+{
+ "source": "Browser trial from the bridge smoke test (webkit, MuJoCo 3.17.0 WASM), trimmed to what replay needs",
+ "engineVersion": "3.17.0",
+ "xml": "<mujoco model=\"contact_arm\">\n  <compiler angle=\"radian\"/>\n  <option timestep=\"0.002\" integrator=\"implicitfast\" gravity=\"0 0 -9.81\"/>\n  <default><joint damping=\"0.12\" armature=\"0.02\" limited=\"true\" range=\"-2.4 2.4\"/><geom friction=\"0.8 0.01 0.001\" solref=\"0.015 1\"/></default>\n  <worldbody>\n    <geom name=\"floor\" type=\"plane\" size=\"2 2 0.1\" rgba=\"0.13 0.19 0.24 1\"/>\n    <geom name=\"pedestal\" type=\"cylinder\" pos=\"0 0 0.16\" size=\"0.13 0.16\" rgba=\"0.25 0.3 0.36 1\"/>\n    <geom name=\"obstacle\" type=\"sphere\" pos=\"0.7375069778016183 0.6575075820765746 0.34\" size=\"0.11\" rgba=\"0.97 0.53 0.27 1\"/>\n    <body name=\"upper\" pos=\"0 0 0.34\">\n      <joint name=\"shoulder\" type=\"hinge\" axis=\"0 0 1\"/>\n      <geom name=\"upper_link\" type=\"capsule\" fromto=\"0 0 0 0.55 0 0\" size=\"0.045\" mass=\"0.65\" rgba=\"0.22 0.68 0.9 1\" contype=\"0\" conaffinity=\"0\"/>\n      <geom type=\"cylinder\" size=\"0.08 0.055\" mass=\"0\" rgba=\"0.65 0.85 0.94 1\" contype=\"0\" conaffinity=\"0\"/>\n      <body name=\"lower\" pos=\"0.55 0 0\">\n        <joint name=\"elbow\" type=\"hinge\" axis=\"0 0 1\"/>\n        <geom name=\"lower_link\" type=\"capsule\" fromto=\"0 0 0 0.45 0 0\" size=\"0.035\" mass=\"0.4\" rgba=\"0.6 0.85 0.36 1\" contype=\"0\" conaffinity=\"0\"/>\n        <geom type=\"cylinder\" size=\"0.065 0.05\" mass=\"0\" rgba=\"0.75 0.94 0.57 1\" contype=\"0\" conaffinity=\"0\"/>\n        <geom name=\"tip\" type=\"sphere\" pos=\"0.45 0 0\" size=\"0.06\" mass=\"0.07\" rgba=\"0.9 0.98 0.76 1\"/>\n        <site name=\"tip_site\" pos=\"0.45 0 0\" size=\"0.065\"/>\n      </body>\n    </body>\n  </worldbody>\n  <actuator>\n    <motor name=\"shoulder_motor\" joint=\"shoulder\" ctrllimited=\"true\" ctrlrange=\"-8 8\"/>\n    <motor name=\"elbow_motor\" joint=\"elbow\" ctrllimited=\"true\" ctrlrange=\"-5 5\"/>\n  </actuator>\n  <sensor>\n    <jointpos name=\"shoulder_angle\" joint=\"shoulder\"/><jointpos name=\"elbow_angle\" joint=\"elbow\"/>\n    <framepos name=\"tip_position\" objtype=\"site\" objname=\"tip_site\"/>\n    <touch name=\"tip_touch\" site=\"tip_site\"/>\n  </sensor>\n  <keyframe><key name=\"home\" qpos=\"-0.45 1.45\"/><key name=\"press\" qpos=\"0.35 0.6\"/></keyframe>\n</mujoco>",
+ "controller": {
+  "mode": "feedback",
+  "manual": [],
+  "target": [
+   0.44525175071677975,
+   0.8926768781363131
+  ]
+ },
+ "controllerImplementation": {
+  "recipe": "arm-joint-pd-v1",
+  "formula": "u_i = 12*(target_i-q_i) - 2.4*qvel_i",
+  "joints": [
+   "shoulder",
+   "elbow"
+  ],
+  "settings": {
+   "mode": "feedback",
+   "manual": [],
+   "target": [
+    0.44525175071677975,
+    0.8926768781363131
+   ]
+  },
+  "clamp": "compiled actuator ctrlrange"
+ },
+ "start": {
+  "keyframe": "home",
+  "disturbance_rad": 0,
+  "qpos": [
+   -0.45,
+   1.45
+  ],
+  "qvel": [
+   0,
+   0
+  ]
+ },
+ "timestep": 0.002,
+ "steps": 2500,
+ "columns": [
+  "qpos:shoulder",
+  "qvel:shoulder",
+  "qpos:elbow",
+  "qvel:elbow",
+  "ctrl:shoulder_motor",
+  "force:shoulder_motor",
+  "ctrl:elbow_motor",
+  "force:elbow_motor",
+  "sens:shoulder_angle[0]",
+  "sens:elbow_angle[0]",
+  "sens:tip_position[0]",
+  "sens:tip_position[1]",
+  "sens:tip_position[2]",
+  "sens:tip_touch[0]",
+  "ncon",
+  "niter",
+  "energy"
+ ],
+ "lastSample": {
+  "t": 4.999999999999671,
+  "v": [
+   0.16662988118705888,
+   0.005990724283345168,
+   0.9144525343081991,
+   -0.019174531555893343,
+   3.32922630227119,
+   3.32922630227119,
+   -0.2157384111645189,
+   -0.2157384111645189,
+   0.16662988118705888,
+   0.9144525343081991,
+   0.7540501829598745,
+   0.4883332797182234,
+   0.34,
+   6.757903640329014,
+   1,
+   1,
+   3.735656344822513
+  ]
+ },
+ "sample1000": {
+  "t": 2.0000000000000013,
+  "v": [
+   0.14799191989593258,
+   0.005942325146197826,
+   0.9791553798117758,
+   -0.022781989645605846,
+   3.5530014246871353,
+   3.5530014246871353,
+   -0.9836123149226255,
+   -0.9836123149226255,
+   0.14799191989593258,
+   0.9791553798117758,
+   0.7371451807386694,
+   0.4875348858502393,
+   0.34,
+   9.228353844342383,
+   1,
+   1,
+   3.7356596367812402
+  ]
+ },
+ "finalQpos": [
+  0.16662988118705888,
+  0.9144525343081991
+ ]
+}
