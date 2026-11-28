@@ -565,6 +565,8 @@ def check_collider_overlap(scene) -> list:
         for j in coll:
             if _tag(j) in _JOINTS:
                 j = _resolve(j, defs)
+                if j is None:
+                    continue                           # a USE of a DEF that is not in the file
                 ends = [_resolve(c, defs) for c in j if isinstance(c.tag, str) and c.get("containerField") in ("body1", "body2")]
                 if len(ends) == 2 and None not in ends:
                     joined.add(frozenset(ends))
@@ -698,6 +700,8 @@ def check_joint_graph(scene) -> list:
             if _tag(j) not in _JOINTS:
                 continue
             j = _resolve(j, defs)
+            if j is None:
+                continue                                   # a USE of a DEF that is not in the file: use-undefined-def says so
             ends = [_resolve(c, defs) for c in j if isinstance(c.tag, str) and c.get("containerField") in ("body1", "body2")]
             if len(ends) != 2 or None in ends or ends[0] is ends[1]:
                 continue                                   # physics-joint-body says so
