@@ -9,7 +9,8 @@ from validation.semantic import semantic_diagnostics
 from validation.validate import validate_xml
 
 NAMES = ("field-out-of-range", "field-value-not-listed", "switched-off-for-good", "low-above-high",
-         "background-angles-not-rising")
+         "background-angles-not-rising", "url-wrong-kind", "clock-stopped-in-past", "clock-paused-forever",
+         "clock-start-in-past", "refresh-limit-below-interval", "bindable-never-bound")
 BALL = "<Shape><Appearance><Material/></Appearance><Sphere/></Shape>"
 
 
@@ -206,7 +207,7 @@ def test_projector_planes_and_the_automatic_value():
 
 def test_pairs_where_low_above_high_can_be_meant_are_left_alone():
     assert checks("<Shape><Arc2D startAngle='3' endAngle='1'/></Shape>") == []
-    assert checks("<AudioClip startTime='5' stopTime='2' url='\"a.wav\"'/>") == []
+    assert checks("<AudioClip loop='true' startTime='5' stopTime='2' url='\"a.wav\"'/>") == []
 
 
 def test_background_angles_must_rise():
@@ -226,3 +227,78 @@ def test_knots_that_go_down_are_seen_without_control_points():
     names = lambda body: [d.check for d in semantic_diagnostics(scene(body))]
     assert "nurbs-knot-order" in names("<Shape><NurbsCurve order='3' knot='0 0 0 1 0.5 1'/></Shape>")
     assert "nurbs-knot-order" not in names("<Shape><NurbsCurve order='3' knot='0 0 0 0.5 1 1'/></Shape>")
+
+
+# ---------------------------------------------------------------- addresses, time and bindable nodes (third pass)
+TEX = "<Shape><Appearance>{}</Appearance><Box/></Shape>"
+
+
+def test_a_node_pointed_at_a_file_of_another_kind():
+    hit = [("warning", "url-wrong-kind")]
+    assert checks(TEX.format("<ImageTexture url='\"scene.x3d\"'/>")) == hit
+    assert checks("<Inline url='\"pic.png\"'/>") == hit
+    assert checks("<Sound><AudioClip url='\"pic.PNG\"'/></Sound>") == hit
+    assert checks("<Script url='\"a.png\"'/>") == hit
+    assert checks("<Background frontUrl='\"sky.x3d\"'/>") == hit
+
+
+def test_addresses_of_the_right_or_an_unknown_kind_are_left_alone():
+    assert checks(TEX.format("<ImageTexture url='\"a.png\" \"a.x3d\"'/>")) == []      # one of the list can load
+    assert checks(TEX.format("<ImageTexture url='\"a.png?v=2#x\"'/>")) == []
+    assert checks(TEX.format("<ImageTexture url='\"https://example.org/tile/3/4/5\"'/>")) == []   # no extension
+    assert checks(TEX.format("<ImageTexture url='\"a.xyz\"'/>")) == []                 # an extension nobody knows
+    assert checks(TEX.format("<ImageTexture url='\"a.svg\"'/>")) == [] and checks("<Inline url='\"a.svg\"'/>") == []
+    assert checks("<Inline url='\"part.glb\"'/>") == [] and checks("<Inline url='\"part.x3d#View\"'/>") == []
+    assert checks("<Script url='\"ecmascript: function f(){ return a.png }\"'/>") == []
+    assert checks("<Anchor url='\"pic.png\"'/>") == []                                # an Anchor may open anything
+    assert checks(TEX.format("<MovieTexture url='\"a.mp4\"'/>")) == []
+
+
+def test_a_sound_stopped_or_paused_in_1970():
+    clip = "<Sound><AudioClip DEF='C' url='\"a.wav\"' {}/></Sound>"
+    assert checks(clip.format("loop='true' stopTime='5'")) == [("warning", "clock-stopped-in-past")]
+    assert checks(clip.format("loop='true' pauseTime='3'")) == [("warning", "clock-paused-forever")]
+    assert checks(clip.format("startTime='3'")) == [("warning", "clock-start-in-past")]
+    assert checks(clip.format("loop='true'")) == [] and checks(clip.format("")) == []
+    assert checks(clip.format("loop='true' startTime='3'")) == []                        # started long ago, still looping
+    assert checks(clip.format("loop='true' stopTime='1764300000'")) == []                # a real date
+    assert checks(clip.format("loop='true' pauseTime='3' resumeTime='4'")) == []
+
+
+def test_a_clock_that_something_sets_is_left_alone():
+    body = ("<TouchSensor DEF='T'/><Sound><AudioClip DEF='C' url='\"a.wav\"' stopTime='5'/></Sound>"
+            "<ROUTE fromNode='T' fromField='touchTime' toNode='C' toField='startTime'/>")
+    assert checks(body) == []
+    assert checks("<Sound><AudioClip url='\"a.wav\"' enabled='false' stopTime='5'/></Sound>") == [
+        ("info", "switched-off-for-good")]
+
+
+def test_the_timesensor_keeps_its_own_checks():
+    names = [d.check for d in semantic_diagnostics(scene("<TimeSensor DEF='T' loop='true' stopTime='5'/>"))]
+    assert not any(n.startswith("clock-") for n in names)
+
+
+def test_reloading_that_stops_before_the_first_reload():
+    assert checks("<Inline url='\"a.x3d\"' autoRefresh='10' autoRefreshTimeLimit='5'/>") == [
+        ("warning", "refresh-limit-below-interval")]
+    assert checks("<Inline url='\"a.x3d\"' autoRefresh='10' autoRefreshTimeLimit='60'/>") == []
+    assert checks("<Inline url='\"a.x3d\"' autoRefresh='10' autoRefreshTimeLimit='0'/>") == []     # 0 is no limit
+    assert checks("<Inline url='\"a.x3d\"' autoRefresh='7200'/>") == [("warning", "refresh-limit-below-interval")]
+    assert checks("<Inline url='\"a.x3d\"' autoRefreshTimeLimit='5'/>") == []                      # never reloads at all
+
+
+def test_a_delay_longer_than_the_longest_allowed():
+    assert checks("<Delay delayTime='2' maxDelayTime='1'/>") == [("warning", "low-above-high")]
+    assert checks("<Delay delayTime='1' maxDelayTime='2'/>") == []
+
+
+def test_a_second_background_nothing_can_bind():
+    note = [("info", "bindable-never-bound")]
+    assert checks("<Background skyColor='0 0 1'/><Background skyColor='1 0 0'/>") == note
+    assert checks("<Background skyColor='0 0 1'/><TextureBackground skyColor='1 0 0'/>") == note   # one stack
+    assert checks("<Fog/><Fog visibilityRange='9'/>") == note
+    assert checks("<Background/><Fog/><NavigationInfo/>") == []
+    assert checks("<Background/><Background DEF='Night'/>") == []                       # a page can find it and bind it
+    assert checks("<Viewpoint/><Viewpoint description='b'/>") == []                     # the user picks viewpoints
+    assert checks("<NavigationInfo/><Viewpoint><NavigationInfo containerField='navigationInfo'/></Viewpoint>") == []
+    assert checks("<Background/><Switch whichChoice='0'><Background/></Switch>") == []
