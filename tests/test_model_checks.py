@@ -302,3 +302,14 @@ def test_a_second_background_nothing_can_bind():
     assert checks("<Viewpoint/><Viewpoint description='b'/>") == []                     # the user picks viewpoints
     assert checks("<NavigationInfo/><Viewpoint><NavigationInfo containerField='navigationInfo'/></Viewpoint>") == []
     assert checks("<Background/><Switch whichChoice='0'><Background/></Switch>") == []
+
+
+# ---------------------------------------------------------------- defects blind court 5 exposed (now a seen set)
+def test_low_above_high_counts_a_default():
+    points = "<Shape><Appearance><PointProperties {}/></Appearance><PointSet><Coordinate point='0 0 0'/></PointSet></Shape>"
+    assert checks(points.format("pointSizeMinValue='5'")) == [("warning", "low-above-high")]       # the maximum defaults to 1
+    assert "default" in messages(points.format("pointSizeMinValue='5'"))[0]
+    assert checks(points.format("pointSizeMinValue='5' pointSizeMaxValue='8'")) == []
+    assert checks(points.format("pointSizeScaleFactor='3'")) == []                                # neither end written
+    assert checks("<Sound maxFront='0.5'/>") == [("warning", "low-above-high")]                  # minFront defaults to 1
+    assert checks("<Sound maxFront='20'/>") == []

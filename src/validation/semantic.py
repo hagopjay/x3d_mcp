@@ -220,6 +220,15 @@ def _check_empty_groups(scene: etree._Element) -> list[Diagnostic]:
                     # A USE reference reuses the DEF'd node wholesale; it is
                     # intentionally childless and not an empty group.
                     continue
+                parent = el.getparent()
+                if parent is not None and etree.QName(parent).localname in ("LOD", "Switch"):
+                    # An empty level of a LOD or choice of a Switch is how "draw nothing" is written.
+                    continue
+                name = el.get("DEF")
+                if name and any(o.get("USE") == name or (etree.QName(o).localname == "ROUTE" and o.get("toNode") == name)
+                                for o in scene.iter() if isinstance(o.tag, str)):
+                    # Filled at run time: a Script holds it through USE, or a ROUTE sends it children.
+                    continue
                 def_name = el.get("DEF", "")
                 label = f" (DEF={def_name!r})" if def_name else ""
                 diagnostics.append(Diagnostic(
@@ -974,8 +983,8 @@ def _check_profile_components(root: etree._Element) -> list[Diagnostic]:
             level="error",
             check="profile-component",
             message=f"{m['node']} (component {m['component']} level {m['level']}, "
-                    f"{have}) is outside profile '{report.profile}'. Browsers that "
-                    f"enforce the header (X_ITE, x3d-tidy) refuse to load it.",
+                    f"{have}) is outside profile '{report.profile}'. A browser or "
+                    f"tool that enforces the header may refuse to load it.",
             node_tag=m["node"],
         ))
     diagnostics.append(Diagnostic(

@@ -55,6 +55,9 @@ def test_a_use_that_writes_fields_of_its_own():
     assert checks(BOX.format("") + "<Transform USE='X'/>") == []
     assert checks(BOX.format("") + "<Group><Transform USE='X' containerField='children' class='leg' id='l2'/></Group>") == []
     assert checks(BOX.format("") + "<Transform translation='3 0 0'><Transform USE='X'/></Transform>") == []
+    proto = ("<ProtoDeclare name='Ball'><ProtoBody><Group/></ProtoBody></ProtoDeclare><ProtoInstance DEF='B' name='Ball'/>"
+             "<ProtoInstance USE='B' name='Ball'/>")
+    assert checks(proto) == []                                                            # the USE names its prototype
 
 
 def test_a_set_entry_left_as_metadata():
@@ -64,3 +67,30 @@ def test_a_set_entry_left_as_metadata():
     assert checks(item.format("<MetadataFloat name='price' value='3' containerField='value'/>")) == []
     alone = "<WorldInfo><MetadataSet name='item'><MetadataString name='about' containerField='metadata'/></MetadataSet></WorldInfo>"
     assert checks(alone) == []                                                            # metadata about the set, and no entries
+
+
+# ---------------------------------------------------------------- wrong complaints on legal files in blind court 5
+def _all(text):
+    return [d.check for d in semantic_diagnostics(text)]
+
+
+def test_immersive_covers_what_its_component_levels_cover():
+    doc = "<X3D profile='{}' version='4.0'><head/><Scene><Shape><Appearance>{}</Appearance><Box/></Shape></Scene></X3D>"
+    tex = "<ImageTexture url='\"a.png\"'><TextureProperties boundaryModeS='REPEAT'/></ImageTexture>"
+    assert "profile-component" not in _all(doc.format("Immersive", tex))                # Texturing 2, Immersive has 3
+    assert "profile-component" not in _all(doc.format("Immersive", "<PhysicalMaterial/>"))   # Shape 2
+    assert "profile-component" in _all(doc.format("Interchange", "<PhysicalMaterial/>"))     # Interchange has Shape 1
+    flat = "<X3D profile='Immersive' version='4.0'><head/><Scene><Shape><ArcClose2D/></Shape></Scene></X3D>"
+    assert "profile-component" in _all(flat)                                            # Geometry2D 2, Immersive has 1
+
+
+def test_an_empty_group_that_is_meant():
+    scene = "<X3D profile='Full' version='4.0'><head/><Scene>{}</Scene></X3D>"
+    ball = "<Shape><Appearance><Material/></Appearance><Sphere/></Shape>"
+    assert "empty-group" not in _all(scene.format(f"<LOD range='10'>{ball}<Group/></LOD>"))
+    assert "empty-group" not in _all(scene.format(f"<Switch whichChoice='0'>{ball}<Group/></Switch>"))
+    filled = ("<Group DEF='Bin'/><Script DEF='S'><field name='bin' type='SFNode' accessType='initializeOnly'>"
+              "<Group USE='Bin'/></field></Script>")
+    assert "empty-group" not in _all(scene.format(filled))
+    assert "empty-group" in _all(scene.format(f"{ball}<Group/>"))
+    assert "empty-group" in _all(scene.format(f"{ball}<Group DEF='Unused'/>"))
