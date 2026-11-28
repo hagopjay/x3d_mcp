@@ -180,4 +180,57 @@ def check_switched_off(scene) -> list:
     return out
 
 
-MODEL_CHECKS = [check_field_ranges, check_field_lists, check_switched_off]
+# Two fields of one node that name the low and the high end of one thing. Only pairs where the standard gives the
+# order a meaning are here. Left out on purpose: Arc2D startAngle and endAngle (an arc may wrap), a joint's stops
+# and HAnimMotion's frames (low above high can be meant), and stopTime before startTime (legal: it is ignored).
+_LOW_HIGH = {
+    "Disk2D": [("innerRadius", "outerRadius", "the hole is wider than the disk, so what is drawn is not defined")],
+    "Sound": [("minFront", "maxFront", "the full-volume region reaches past the region where the sound is heard at all"),
+              ("minBack", "maxBack", "the full-volume region reaches past the region where the sound is heard at all")],
+    "SpatialSound": [("coneInnerAngle", "coneOuterAngle", "the full-volume cone is wider than the cone outside which the sound is quietest")],
+    "Analyser": [("minDecibels", "maxDecibels", "the analyser's range is empty, which Web Audio refuses")],
+    "PointProperties": [("pointSizeMinValue", "pointSizeMaxValue", "no point size satisfies both limits")],
+    "TextureProjector": [("nearDistance", "farDistance", "nothing lies between the two planes, so nothing is projected")],
+    "TextureProjectorParallel": [("nearDistance", "farDistance", "nothing lies between the two planes, so nothing is projected")],
+}
+
+
+def _one(el, field):
+    found = _NUMBER.findall(el.get(field) or "")
+    return float(found[0]) if len(found) == 1 else None
+
+
+def check_low_above_high(scene) -> list:
+    """Two fields name the low and the high end of one range, and the low one is written above the high one."""
+    out = []
+    for el in scene.iter():
+        if not isinstance(el.tag, str) or el.get("USE") or _tag(el) not in _LOW_HIGH:
+            continue
+        for low, high, why in _LOW_HIGH[_tag(el)]:
+            a, b = _one(el, low), _one(el, high)
+            if a is None or b is None or a <= b:
+                continue
+            if low == "nearDistance" and (a <= 0 or b <= 0):
+                continue                                              # -1 means automatic
+            out.append(_diag("warning", "low-above-high", el,
+                             f"has {low}={a:g} above {high}={b:g}: {why}. Swap them if they were written the wrong way round."))
+    return out
+
+
+def check_angles_rise(scene) -> list:
+    """A Background's skyAngle and groundAngle list where each colour band ends, counted from the pole. The
+    standard requires them in non-decreasing order (19775-1 24.4.1); a list that goes down has no drawing."""
+    out = []
+    for el in scene.iter():
+        if not isinstance(el.tag, str) or el.get("USE") or _tag(el) not in ("Background", "TextureBackground"):
+            continue
+        for field in ("skyAngle", "groundAngle"):
+            v = [float(x) for x in _NUMBER.findall(el.get(field) or "")]
+            if any(b < a for a, b in zip(v, v[1:])):
+                out.append(_diag("warning", "background-angles-not-rising", el,
+                                 f"has {field} {' '.join(f'{x:g}' for x in v[:6])}, which goes down. The angles must rise "
+                                 f"from the pole outwards, one for each colour band after the first."))
+    return out
+
+
+MODEL_CHECKS = [check_field_ranges, check_field_lists, check_switched_off, check_low_above_high, check_angles_rise]

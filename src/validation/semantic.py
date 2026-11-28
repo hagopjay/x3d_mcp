@@ -1363,8 +1363,8 @@ def _check_interpolator_key_order(scene: etree._Element) -> list[Diagnostic]:
     diagnostics: list[Diagnostic] = []
     for el in scene.iter():
         tag = _local_tag(el)
-        if not (tag.endswith("Interpolator") or tag.endswith("Sequencer")) or el.get("key") is None:
-            continue
+        if not ("Interpolator" in tag or tag.endswith("Sequencer") or tag == "EaseInEaseOut") or el.get("key") is None:
+            continue                                   # "in", not endswith: PositionInterpolator2D ends in 2D
         k = _floats(el.get("key"))
         drops = [i for i in range(1, len(k)) if k[i] < k[i - 1]]
         if drops:

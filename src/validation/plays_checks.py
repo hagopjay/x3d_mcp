@@ -455,6 +455,10 @@ def _knot_findings(el, label, knot, n, order):
                          f"has {n} control point(s) along {label or 'the curve'} for order {order}; it needs at least {order}, "
                          f"so nothing is drawn."))
         return out
+    if knot and n is None and any(b < a for a, b in zip(knot, knot[1:])):
+        out.append(_diag("warning", "nurbs-knot-order", el,                 # readable without the control points
+                         f"has a {label}knot vector that goes down ({' '.join(f'{k:g}' for k in knot[:8])}...). Knots must not "
+                         f"decrease; a bad knot vector is ignored and a uniform one is used."))
     if knot and n is not None:
         if len(knot) != n + order:
             out.append(_diag("warning", "nurbs-knot-count", el,
@@ -486,8 +490,7 @@ def check_nurbs_knots(scene) -> list:
                 d = _ints(el.get(a + "Dimension"))
                 dims[a] = d[0] if d else 0
                 order = (_ints(el.get(a + "Order")) or [3])[0]
-                if dims[a] > 0:
-                    out += _knot_findings(el, a, _nums(el.get(a + "Knot")), dims[a], order)
+                out += _knot_findings(el, a, _nums(el.get(a + "Knot")), dims[a] if dims[a] > 0 else None, order)
             n = _control_count(el, defs, 3)
             if n is not None and dims["u"] > 0 and dims["v"] > 0 and n != dims["u"] * dims["v"]:
                 out.append(_diag("error", "nurbs-control-count", el,

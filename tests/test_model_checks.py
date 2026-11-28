@@ -8,7 +8,8 @@ import math
 from validation.semantic import semantic_diagnostics
 from validation.validate import validate_xml
 
-NAMES = ("field-out-of-range", "field-value-not-listed", "switched-off-for-good")
+NAMES = ("field-out-of-range", "field-value-not-listed", "switched-off-for-good", "low-above-high",
+         "background-angles-not-rising")
 BALL = "<Shape><Appearance><Material/></Appearance><Sphere/></Shape>"
 
 
@@ -182,3 +183,46 @@ def test_emitter_index_past_its_coordinates():
 def test_joint_that_uses_a_missing_def_does_not_crash():
     body = "<RigidBodyCollection><BallJoint USE='Nowhere' containerField='joints'/></RigidBodyCollection>"
     assert "use-undefined-def" in [d.check for d in semantic_diagnostics(scene(body))]
+
+
+# ------------------------------------------------------------------ relations between two fields of one node
+def test_sound_full_volume_region_larger_than_audible_region():
+    snd = "<Sound minFront='{}' maxFront='{}'><AudioClip url='\"a.wav\"'/></Sound>"
+    assert checks(snd.format(20, 5)) == [("warning", "low-above-high")]
+    assert checks(snd.format(5, 20)) == [] and checks(snd.format(5, 5)) == []
+
+
+def test_disk_hole_wider_than_disk():
+    disk = "<Shape><Disk2D innerRadius='{}' outerRadius='{}'/></Shape>"
+    assert checks(disk.format(2, 1)) == [("warning", "low-above-high")]
+    assert checks(disk.format(0.5, 1)) == []
+
+
+def test_projector_planes_and_the_automatic_value():
+    proj = "<TextureProjector nearDistance='{}' farDistance='{}'/>" + BALL
+    assert checks(proj.format(10, 2)) == [("warning", "low-above-high")]
+    assert checks(proj.format(1, -1)) == [] and checks(proj.format(-1, 5)) == []
+
+
+def test_pairs_where_low_above_high_can_be_meant_are_left_alone():
+    assert checks("<Shape><Arc2D startAngle='3' endAngle='1'/></Shape>") == []
+    assert checks("<AudioClip startTime='5' stopTime='2' url='\"a.wav\"'/>") == []
+
+
+def test_background_angles_must_rise():
+    sky = "<Background skyColor='0 0 1 0 0 0.6 0 0 0.3' skyAngle='{}'/>"
+    assert checks(sky.format("1.2 0.6")) == [("warning", "background-angles-not-rising")]
+    assert checks(sky.format("0.6 1.2")) == [] and checks(sky.format("0.6 0.6")) == []
+
+
+def test_key_order_reaches_the_2d_interpolators():
+    names = lambda body: [d.check for d in semantic_diagnostics(scene(body))]
+    assert "interpolator-key-order" in names("<PositionInterpolator2D key='0 1 0.5' keyValue='0 0 1 1 2 2'/>")
+    assert "interpolator-key-order" in names("<EaseInEaseOut key='0 1 0.5' easeInEaseOut='0 0 0 0 0 0'/>")
+    assert "interpolator-key-order" not in names("<PositionInterpolator2D key='0 0.5 1' keyValue='0 0 1 1 2 2'/>")
+
+
+def test_knots_that_go_down_are_seen_without_control_points():
+    names = lambda body: [d.check for d in semantic_diagnostics(scene(body))]
+    assert "nurbs-knot-order" in names("<Shape><NurbsCurve order='3' knot='0 0 0 1 0.5 1'/></Shape>")
+    assert "nurbs-knot-order" not in names("<Shape><NurbsCurve order='3' knot='0 0 0 0.5 1 1'/></Shape>")
