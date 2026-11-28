@@ -650,6 +650,7 @@ _INTERP_ARITY = {
     "OrientationInterpolator": 4, "SquadOrientationInterpolator": 4,
     "CoordinateInterpolator": None, "NormalInterpolator": None,
     "CoordinateInterpolator2D": None,
+    "BooleanSequencer": 1, "IntegerSequencer": 1,      # one value per key, like the scalar interpolators
 }
 _INTERP_BASE = {"CoordinateInterpolator": 3, "NormalInterpolator": 3,
                 "CoordinateInterpolator2D": 2}
@@ -1196,7 +1197,8 @@ def _label(el: etree._Element) -> str:
 
 _INDEXED = {"IndexedFaceSet": "coordIndex", "IndexedLineSet": "coordIndex",
             "IndexedTriangleSet": "index", "IndexedTriangleFanSet": "index",
-            "IndexedTriangleStripSet": "index", "IndexedQuadSet": "index"}
+            "IndexedTriangleStripSet": "index", "IndexedQuadSet": "index",
+            "PolylineEmitter": "coordIndex", "VolumeEmitter": "coordIndex"}
 
 
 def _check_index_bounds(scene: etree._Element) -> list[Diagnostic]:
