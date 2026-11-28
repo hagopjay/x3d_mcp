@@ -115,6 +115,8 @@ def check_use_with_fields(scene) -> list:
         if not isinstance(el.tag, str) or not el.get("USE") or _tag(el) in ("ROUTE", "IS", "connect"):
             continue
         extra = sorted(a for a in el.attrib if a not in _USE_MAY_CARRY and not a.startswith("{") and a != "DEF")
+        if _tag(el) == "ProtoInstance":
+            extra = [a for a in extra if a != "name"]                 # a ProtoInstance USE names its prototype
         if extra:
             out.append(_diag("warning", "use-with-fields", el,
                              f"is a USE of '{el.get('USE')}' and also writes {', '.join(extra[:4])}. A USE is the same node "

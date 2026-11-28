@@ -201,6 +201,27 @@ def _one(el, field):
     return float(found[0]) if len(found) == 1 else None
 
 
+@lru_cache(maxsize=1)
+def _defaults():
+    """node -> field -> the default the object model states, where it is a single number."""
+    out = {}
+    for node in etree.parse(str(_MODEL)).getroot().find("ConcreteNodes"):
+        for f in node.iter("field"):
+            v = _float(f.get("default"))
+            if v is not None:
+                out.setdefault(node.get("name"), {})[f.get("name")] = v
+    return out
+
+
+def _one_or_default(el, field):
+    """The value in force: the one written, or the default when the field is left out. A relation between two
+    fields holds between their values whether or not both were written (blind court 5, s/fault-15: a
+    pointSizeMinValue of 5 with the maximum left at its default 1)."""
+    if el.get(field) is not None:
+        return _one(el, field)
+    return _defaults().get(_tag(el), {}).get(field)
+
+
 def check_low_above_high(scene) -> list:
     """Two fields name the low and the high end of one range, and the low one is written above the high one."""
     out = []
@@ -208,13 +229,17 @@ def check_low_above_high(scene) -> list:
         if not isinstance(el.tag, str) or el.get("USE") or _tag(el) not in _LOW_HIGH:
             continue
         for low, high, why in _LOW_HIGH[_tag(el)]:
-            a, b = _one(el, low), _one(el, high)
+            if el.get(low) is None and el.get(high) is None:
+                continue
+            a, b = _one_or_default(el, low), _one_or_default(el, high)
             if a is None or b is None or a <= b:
                 continue
             if low == "nearDistance" and (a <= 0 or b <= 0):
                 continue                                              # -1 means automatic
             out.append(_diag("warning", "low-above-high", el,
-                             f"has {low}={a:g} above {high}={b:g}: {why}. Swap them if they were written the wrong way round."))
+                             f"has {low}={a:g} above {high}={b:g}"
+                             f"{'' if el.get(low) is not None and el.get(high) is not None else ' (one of them is the default)'}: "
+                             f"{why}. Swap them if they were written the wrong way round, or set the other one too."))
     return out
 
 
