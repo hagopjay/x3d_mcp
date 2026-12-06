@@ -43,7 +43,7 @@ sys.stdout = sys.stderr
 from tools import (
     workflow, granular, convert, query, validate_tool, render, scene_ops, animate,
     claims as claim_tools, prompts, semantics, semantic_web, scene_brief as brief_tools,
-    scene_evidence as evidence_tools, source_tools,
+    scene_evidence as evidence_tools, source_tools, bridge_tools,
 )
 from tools import transfer as blob_tools
 from tools import splats as splat_tools
@@ -104,6 +104,11 @@ its source, that the value is in the quote and that the scene holds that value; 
 the quotes. "verified" means the quote contains the value, not that it is the right place.
 
 REPAIRS YOU CAN REVIEW: `source_witness_audit` locates DEF/USE/ROUTE faults by byte span in the exact source; `patch_x3d_attribute(def_name, attribute, new_value, expected_sha256)` changes one value and keeps every other byte, refusing a stale hash or an ambiguous DEF. Before turning SHACL inference on, `shacl_counterfactual` shows which violations inference hides (not repairs) and which results it adds.
+
+PHYSICS (X3D <-> MuJoCo bridge, contract x3d-mujoco/0.1): `mjcf_to_x3d` turns a MuJoCo model into \
+an X3D scene and lists what was lost; `simulate` runs MJCF, a bridge scene or an experiment package \
+on MuJoCo and returns a trial record; `validate_scene` checks a scene or package against X3D and the \
+bridge contract.
 
 When unsure, the answer is describe_node + validate_semantic -- not recall."""
 
@@ -171,6 +176,8 @@ if _blob_cfg.enabled:
         # PUT/POST/GET/HEAD/DELETE /blob: exist only with X3D_MCP_BLOB_TOKEN set.
         from transfer import routes as _blob_routes
         _blob_routes.register(mcp, _blob_cfg)
+
+bridge_tools.register(mcp)  # X3D <-> MuJoCo bridge (needs the optional `mujoco` package)
 
 
 # Friendly responses on the root and /pulse paths under HTTP transport.
