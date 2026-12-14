@@ -183,11 +183,13 @@ x3d_mcp/
       scene_brief.py       # scene_brief (a thin wrapper over x3d_utils/scene_brief.py)
       scene_evidence.py    # scene_evidence (a thin wrapper over x3d_utils/scene_evidence.py)
       splats.py            # splat_inspect, splat_chunk (optional numpy)
+      geo_bim.py           # geo_place_x3d, tileset_from_geo_x3d, ifc_features_glb, tileset_inspect
       prompts.py           # MCP prompts for guided workflows
     x3d_utils/
       scene.py             # Scene graph state management
       x3duom.py            # X3DUOM parser, node/field metadata
       tooltips.py          # X3D-Edit tooltip overlay for enriched descriptions
+      geotiles.py          # WGS84/ENU, glb io, 3D Tiles boxes, IFC -> EXT_structural_metadata (stdlib only)
       ontology.py          # rdflib loader for the X3D Ontology (4.0 default, 4.1 by document version)
       scene_rdf.py         # X3D -> Turtle by the X3dToTurtle.xslt conventions (xpath_mini.py evaluates its rules)
       semantic_web.py      # Scene graphs, guarded SPARQL, SHACL, inference, map vs gate, instrument
@@ -380,6 +382,17 @@ Gaussian splat files are 5 to 65 MB and one `GaussianSplats` node cannot be vali
 | `splat_chunk` | Cut the cloud into compact spatial chunks and write an envelope: `scene.x3d` (Inline nodes), `chunks/cNNN.x3d` (each valid, under 8 MB of start tag) and `manifest.json` with sha256 digests. Files go to the blob store (a file's blob id is its sha256) or, under stdio, to `out_dir`. The answer lists ids and sizes, never contents. |
 
 `validate_x3d` on a scene that is still too big answers `verdict: "not-checkable-at-this-size"` with an array-level check and a structure check, instead of `XML parse error`.
+
+### Geo-BIM Tools (CesiumJS / 3D Tiles and IFC)
+
+X3D says where a model is with `GeoLocation`; 3D Tiles says it with a root `transform`; IFC says what each part is. These tools keep the three in step. Standard library only, always registered. See [docs/geo-bim.md](docs/geo-bim.md) and the receipted demo, x3d.demo `docs/demos/geo-bim/v1/`.
+
+| Tool | Description |
+|------|-------------|
+| `geo_place_x3d` | Wrap a scene in `GeoLocation` (`"GD" "WE"`, height above the WGS84 ellipsoid), add `component Geospatial 1`; refuses out-of-range (swapped) coordinates and a second placement. |
+| `tileset_from_geo_x3d` | A geo-placed X3D + its glb -> a 3D Tiles 1.1 `tileset.json`: root = east-north-up at the geoCoords (the matrix CesiumJS `eastNorthUpToFixedFrame` returns), box from the glb's own vertices in the Z-up tile frame. |
+| `ifc_features_glb` | A glb from x3d.loom ifc2x3d + x3d-blender-io -> `EXT_mesh_features` + `EXT_structural_metadata`: every IfcProduct a feature with GlobalId, class, name, storey, status, surface, role, pset, so CesiumJS picks, styles and hides by them. Transforms baked, triangles kept one for one. |
+| `tileset_inspect` | What 3d-tiles-validator cannot see: where the root frame sits on Earth and whether it is ENU there, content outside its tile's box (with a hint when the box was written Y-up), b3dm 8-byte alignment, feature-table counts and properties. |
 
 ### Animation Tools
 

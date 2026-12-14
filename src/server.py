@@ -43,7 +43,7 @@ sys.stdout = sys.stderr
 from tools import (
     workflow, granular, convert, query, validate_tool, render, scene_ops, animate,
     claims as claim_tools, prompts, semantics, semantic_web, scene_brief as brief_tools,
-    scene_evidence as evidence_tools, source_tools, bridge_tools,
+    scene_evidence as evidence_tools, source_tools, bridge_tools, geo_bim,
 )
 from tools import transfer as blob_tools
 from tools import splats as splat_tools
@@ -110,6 +110,11 @@ an X3D scene and lists what was lost; `simulate` runs MJCF, a bridge scene or an
 on MuJoCo and returns a trial record; `validate_scene` checks a scene or package against X3D and the \
 bridge contract.
 
+GEO + BIM (CesiumJS / 3D Tiles 1.1 and IFC): `geo_place_x3d` puts a scene on WGS84 (GeoLocation; height is \
+ELLIPSOIDAL metres); `tileset_from_geo_x3d` writes the tileset for its glb (ENU root, box from the vertices, Z-up tile \
+frame); `ifc_features_glb` turns x3d.loom IFC MetadataSets into EXT_mesh_features + EXT_structural_metadata so a viewer \
+picks and styles by GlobalId; `tileset_inspect` checks what 3d-tiles-validator cannot (root frame on Earth, ENU, \
+content outside its box, b3dm alignment). Valid is not placed: load it in CesiumJS and look.
 When unsure, the answer is describe_node + validate_semantic -- not recall."""
 
 # Only when the blob store is on: tells the model how to keep big documents out of its context.
@@ -166,6 +171,7 @@ claim_tools.register(mcp)
 brief_tools.register(mcp)
 evidence_tools.register(mcp)
 source_tools.register(mcp)
+geo_bim.register(mcp)  # Cesium / 3D Tiles and IFC: geo_place_x3d, tileset_from_geo_x3d, ifc_features_glb, tileset_inspect
 
 if _SPLATS:
     splat_tools.register(mcp)
