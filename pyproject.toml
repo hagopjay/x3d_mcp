@@ -58,6 +58,12 @@ render = [
 bridge = [
     "mujoco==3.17.0",
 ]
+# IDS checks on IFC models (ifc_ids_check). ifctester's own extras (BCF, ODS reports) are not needed:
+#   pip install ifcopenshell xmlschema && pip install --no-deps ifctester
+ifc = [
+    "ifcopenshell>=0.8",
+    "ifctester>=0.8",
+]
 playground = [
     "google-auth>=2.30",
     "requests>=2.31",

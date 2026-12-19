@@ -43,7 +43,7 @@ sys.stdout = sys.stderr
 from tools import (
     workflow, granular, convert, query, validate_tool, render, scene_ops, animate,
     claims as claim_tools, prompts, semantics, semantic_web, scene_brief as brief_tools,
-    scene_evidence as evidence_tools, source_tools, bridge_tools, geo_bim, aov as aov_tools,
+    scene_evidence as evidence_tools, source_tools, bridge_tools, geo_bim, aov as aov_tools, ifc_ids,
 )
 from tools import transfer as blob_tools
 from tools import splats as splat_tools
@@ -174,6 +174,7 @@ brief_tools.register(mcp)
 evidence_tools.register(mcp)
 source_tools.register(mcp)
 aov_tools.register(mcp)  # x3d.wgpu vision passes: render_aovs (needs the x3d-view binary)
+ifc_ids.register(mcp)  # IDS requirements on an IFC model: ifc_ids_check (needs the [ifc] extra)
 geo_bim.register(mcp)  # Cesium / 3D Tiles and IFC: geo_place_x3d, tileset_from_geo_x3d, ifc_features_glb, tileset_inspect
 
 if _SPLATS:
