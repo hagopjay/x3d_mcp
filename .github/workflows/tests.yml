@@ -38,6 +38,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev,playground]" httpx pillow
           if [ "${{ matrix.mcp }}" = "1.x" ]; then pip install "mcp>=1.29,<2"; else pip install "mcp>=2,<3"; fi
+          pip install "ifcopenshell==0.9.0.post1" xmlschema && pip install --no-deps "ifctester==0.9.0"  # ifc_ids_check tests
           pip list | grep -i -E "^(mcp|x3d|xmlschema|lxml|pytest) "
       - name: Run the suite
         run: python -m pytest tests -v -ra

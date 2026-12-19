@@ -350,6 +350,7 @@ The quote behind a value, checked by code. A writer lists, per value, the exact 
 | `x3dom_starter` | Return a starter X3DOM HTML page with a small example scene. Useful as a known-good baseline. |
 | `render_image` | Render a scene to PNG via a headless X\_ITE browser (Playwright/Chromium), covering PBR materials and HAnim that X3DOM leaves blank headlessly. Requires the optional `[render]` extra. |
 | `render_aovs` | Render one view to vision passes with [x3d.wgpu](https://github.com/hagopjay/x3d.wgpu): RGB, instance ids (DEF, node type and PROTO per id), planar metric depth, world normals and a pinhole `camera.json` (K, OpenCV and OpenGL extrinsics). Re-checks the manifest's sha256 for every file. Needs the `x3d-view` binary: set `X3D_VIEW_BIN` or put it on PATH. |
+| `ifc_ids_check` | Check an IFC model against a buildingSMART IDS with IfcOpenShell's ifctester: per specification, elements applicable, passed and failed, each failure's GlobalId, class, Name and reason. A specification that applies to nothing is reported as `vacuous`, not as a pass, and a malformed IDS as `ids-invalid`. Needs the optional `[ifc]` extra. |
 | `render_current_scene` | Render the current granular scene to PNG via the same X\_ITE backend. |
 
 ### Scene Manipulation Tools
