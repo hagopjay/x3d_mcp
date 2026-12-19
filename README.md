@@ -349,6 +349,7 @@ The quote behind a value, checked by code. A writer lists, per value, the exact 
 | `x3dom_page` | Wrap X3D content (full document or scene fragment) in a standalone X3DOM HTML page for browser viewing. Lowercases tag/attr names, strips namespace declarations, embeds X3DOM 1.8.2 from CDN. Adapted from [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp). |
 | `x3dom_starter` | Return a starter X3DOM HTML page with a small example scene. Useful as a known-good baseline. |
 | `render_image` | Render a scene to PNG via a headless X\_ITE browser (Playwright/Chromium), covering PBR materials and HAnim that X3DOM leaves blank headlessly. Requires the optional `[render]` extra. |
+| `render_aovs` | Render one view to vision passes with [x3d.wgpu](https://github.com/hagopjay/x3d.wgpu): RGB, instance ids (DEF, node type and PROTO per id), planar metric depth, world normals and a pinhole `camera.json` (K, OpenCV and OpenGL extrinsics). Re-checks the manifest's sha256 for every file. Needs the `x3d-view` binary: set `X3D_VIEW_BIN` or put it on PATH. |
 | `render_current_scene` | Render the current granular scene to PNG via the same X\_ITE backend. |
 
 ### Scene Manipulation Tools
@@ -504,6 +505,7 @@ Full node reference: [docs/x3d-node-reference.md](docs/x3d-node-reference.md)
 | `numpy`, `zstandard` | >=1.26, >=0.23 (optional `[splat]` extra) | Reading SPZ and PLY splat files (`splat_inspect`, `splat_chunk`); `zstandard` is for SPZ version 4 |
 | `playwright` | >=1.40 (optional `[render]` extra) | Headless Chromium for `render_image` / `render_current_scene` |
 | X\_ITE | 16.4.3, pinned, loaded from jsDelivr at render time | WebGL engine behind `render_image`; set `X3D_MCP_XITE_JS` to a locally served `x_ite.min.js` for offline use (see Rendering offline) |
+| `x3d-view` | from x3d.wgpu, `cargo build --release` (optional) | Renderer behind `render_aovs`; runs headless on Vulkan, Metal, DX12 or Mesa lavapipe |
 
 ### Rendering offline
 
