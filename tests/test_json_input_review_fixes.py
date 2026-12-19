@@ -13,7 +13,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from lxml import etree
-from mcp.server.fastmcp import FastMCP
+from mcp_compat import FastMCP, call_tool, input_schema
 
 import tools.convert as convert_mod
 import x3d_utils.json2xml as j2x
@@ -33,7 +33,7 @@ def _call(tool: str, **args) -> str:
     mcp = FastMCP("t")
     convert.register(mcp)
     validate_tool.register(mcp)
-    out = asyncio.run(mcp.call_tool(tool, args))
+    out = asyncio.run(call_tool(mcp, tool, args))
     return (out[0] if isinstance(out, tuple) else out)[0].text
 
 
@@ -254,6 +254,6 @@ def test_with_blob_slot_keeps_the_tool_schema():
     mcp = FastMCP("t")
     convert.register(mcp)
     tool = asyncio.run(mcp.list_tools())
-    schema = next(t for t in tool if t.name == "convert_x3d").inputSchema
+    schema = input_schema(next(t for t in tool if t.name == "convert_x3d"))
     assert list(schema["properties"]) == ["content", "from_encoding", "to_encoding", "blob_id", "return_mode"]
     assert schema["required"] == ["content", "from_encoding", "to_encoding"]

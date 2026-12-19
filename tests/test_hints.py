@@ -10,7 +10,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from mcp.server.fastmcp import FastMCP  # noqa: E402
+from mcp_compat import FastMCP, call_tool  # noqa: E402
 
 from validation.hints import apply_fix, gate, repair_with_hints, semantic_hints  # noqa: E402
 from validation.validate import validate_xml, validate_xml_with_hints  # noqa: E402
@@ -135,7 +135,7 @@ def _call(tool: str, **args) -> str:
     from tools import validate_tool
     mcp = FastMCP("t")
     validate_tool.register(mcp)
-    out = asyncio.run(mcp.call_tool(tool, args))
+    out = asyncio.run(call_tool(mcp, tool, args))
     return (out[0] if isinstance(out, tuple) else out)[0].text
 
 

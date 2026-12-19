@@ -22,7 +22,7 @@ import os
 from pathlib import Path
 
 from lxml import etree
-from mcp.server.fastmcp import Context, FastMCP
+from mcp_compat import Context, FastMCP
 
 from transfer.auth import tool_gate
 from transfer.binary import resolve_bytes_input

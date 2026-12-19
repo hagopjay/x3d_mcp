@@ -5,7 +5,7 @@ from the X3D Unified Object Model.
 """
 
 import json
-from mcp.server.fastmcp import FastMCP
+from mcp_compat import FastMCP
 
 from x3d_utils.x3duom import get_x3duom
 

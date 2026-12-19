@@ -25,9 +25,7 @@ import httpx
 import pytest
 import uvicorn
 import zstandard
-from mcp import ClientSession
-from mcp.client.streamable_http import streamablehttp_client
-from mcp.server.fastmcp import FastMCP
+from mcp_compat import FastMCP, http_session
 
 SRC = Path(__file__).resolve().parent.parent / "src"
 sys.path.insert(0, str(SRC))
@@ -502,11 +500,9 @@ def test_download_lease_is_released_when_the_client_goes_away(live):
 
 def call(url: str, headers: dict | None, name: str, args: dict) -> str:
     async def go():
-        async with streamablehttp_client(url + "/mcp", headers=headers) as (r, w, _):
-            async with ClientSession(r, w) as s:
-                await s.initialize()
-                res = await s.call_tool(name, args)
-                return res.content[0].text
+        async with http_session(url + "/mcp", headers) as s:
+            res = await s.call_tool(name, args)
+            return res.content[0].text
     return asyncio.run(go())
 
 

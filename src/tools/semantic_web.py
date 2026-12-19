@@ -19,7 +19,7 @@ import time
 import weakref
 from collections import OrderedDict
 
-from mcp.server.fastmcp import Context, FastMCP
+from mcp_compat import Context, FastMCP
 
 from transfer.outputs import document_info, input_info, parse_mode
 from transfer.tooling import holds_input, require_blob_access, resolve_input, run_heavy

@@ -72,7 +72,7 @@ def test_describe_term_unknown(onto):
 
 
 def test_mcp_tools_registered():
-    from mcp.server.fastmcp import FastMCP
+    from mcp_compat import FastMCP, call_tool
     from tools import semantics
 
     mcp = FastMCP("test")
@@ -84,7 +84,7 @@ def test_mcp_tools_registered():
 
 
 def test_query_ontology_tool_output():
-    from mcp.server.fastmcp import FastMCP
+    from mcp_compat import FastMCP, call_tool
     from tools import semantics
 
     mcp = FastMCP("test")
@@ -92,7 +92,7 @@ def test_query_ontology_tool_output():
     # Invoke the underlying function through the tool manager
     import asyncio
     result = asyncio.run(
-        mcp.call_tool("node_parents", {"node_type": "Sphere"})
+        call_tool(mcp, "node_parents", {"node_type": "Sphere"})
     )
     content = result[0] if not isinstance(result, tuple) else result[0]
     if isinstance(content, list):
@@ -103,14 +103,14 @@ def test_query_ontology_tool_output():
 
 
 def test_query_ontology_bad_sparql():
-    from mcp.server.fastmcp import FastMCP
+    from mcp_compat import FastMCP, call_tool
     from tools import semantics
 
     mcp = FastMCP("test")
     semantics.register(mcp)
     import asyncio
     result = asyncio.run(
-        mcp.call_tool("query_ontology", {"sparql": "SELECT WHERE nonsense"})
+        call_tool(mcp, "query_ontology", {"sparql": "SELECT WHERE nonsense"})
     )
     content = result[0] if not isinstance(result, tuple) else result[0]
     if isinstance(content, list):

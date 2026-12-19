@@ -10,7 +10,7 @@ Nikhil Narra and Nicholas Polys (Virginia Tech / Web3D Consortium).
 
 from lxml import etree
 
-from mcp.server.fastmcp import FastMCP
+from mcp_compat import FastMCP
 
 from tools.scene_ops import _parse_x3d_source, _find_scene
 from x3d_utils.x3duom import get_x3duom

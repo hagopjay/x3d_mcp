@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 import zstandard
 from lxml import etree
-from mcp.server.fastmcp import FastMCP
+from mcp_compat import FastMCP, call_tool, input_schema, output_schema
 
 from tools import convert, scene_ops, validate_tool
 from tools import transfer as blob_tools
@@ -102,7 +102,7 @@ def mcp():
 
 
 def run(mcp, tool: str, /, **args) -> str:
-    out = asyncio.run(mcp.call_tool(tool, args))
+    out = asyncio.run(call_tool(mcp, tool, args))
     if isinstance(out, tuple):
         out = out[0]
     return out[0].text
@@ -555,8 +555,8 @@ def test_utf8_cut_helper():
 def test_blob_tool_listing_has_no_context_parameter(mcp):
     tools = {t.name: t for t in asyncio.run(mcp.list_tools())}
     for name in ("blob_put", "blob_info", "blob_read", "blob_delete"):
-        assert "ctx" not in tools[name].inputSchema["properties"]
-    assert tools["blob_read"].outputSchema is None        # structured_output=False: no doubled payload
+        assert "ctx" not in input_schema(tools[name])["properties"]
+    assert output_schema(tools["blob_read"]) is None        # structured_output=False: no doubled payload
 
 
 # ---------------------------------------------------------------- caller gate
@@ -674,7 +674,7 @@ def test_tool_signatures_only_gained_optional_appended_parameters():
     validate_tool.register(m)
     scene_ops.register(m)
     convert.register(m)
-    props = {t.name: t.inputSchema for t in asyncio.run(m.list_tools())}
+    props = {t.name: input_schema(t) for t in asyncio.run(m.list_tools())}
     before = {                                  # parameter order and which were required, at 8dd0d3e
         "validate_x3d": (["content", "encoding", "path"], []),
         "validate_semantic": (["content", "path"], []),
@@ -1007,7 +1007,7 @@ def test_concurrent_calls_on_big_blobs_are_admitted_within_the_decoded_byte_budg
     monkeypatch.setattr(validate_tool, "_validate_semantic", slow)
 
     async def go():
-        outs = await asyncio.gather(*[mcp.call_tool("validate_semantic", {"blob_id": i, "return_mode": "summary"})
+        outs = await asyncio.gather(*[call_tool(mcp, "validate_semantic", {"blob_id": i, "return_mode": "summary"})
                                       for i in ids])
         return [json.loads(o[0][0].text if isinstance(o, tuple) else o[0].text) for o in outs]
 
@@ -1024,13 +1024,13 @@ def test_a_cancelled_call_gives_its_admission_back(mcp, monkeypatch):
     monkeypatch.setattr(validate_tool, "_validate_semantic", lambda text: time.sleep(0.4) or "# Semantic Check\n")
 
     async def go():
-        calls = [asyncio.create_task(mcp.call_tool("validate_semantic", {"blob_id": bid, "return_mode": "summary"}))
+        calls = [asyncio.create_task(call_tool(mcp, "validate_semantic", {"blob_id": bid, "return_mode": "summary"}))
                  for _ in range(4)]
         await asyncio.sleep(0.2)
         for c in calls[1:]:
             c.cancel()
         await asyncio.gather(*calls, return_exceptions=True)
-        return await mcp.call_tool("validate_semantic", {"blob_id": bid, "return_mode": "summary"})
+        return await call_tool(mcp, "validate_semantic", {"blob_id": bid, "return_mode": "summary"})
 
     asyncio.run(go())
     assert tooling._DOC_BYTES == 0
@@ -1039,7 +1039,7 @@ def test_a_cancelled_call_gives_its_admission_back(mcp, monkeypatch):
 def test_tools_without_a_blob_id_are_not_counted_and_their_schemas_are_untouched(mcp):
     run(mcp, "validate_semantic", content=SAMPLE)
     assert tooling._DOC_BYTES == 0
-    schemas = {t.name: list(t.inputSchema["properties"]) for t in asyncio.run(mcp.list_tools())}
+    schemas = {t.name: list(input_schema(t)["properties"]) for t in asyncio.run(mcp.list_tools())}
     assert schemas["validate_x3d"] == ["content", "encoding", "path", "blob_id", "return_mode"]
     assert schemas["modify_x3d_node"] == ["content", "def_name", "field_changes", "blob_id", "return_mode"]
     assert schemas["convert_x3d"] == ["content", "from_encoding", "to_encoding", "blob_id", "return_mode"]

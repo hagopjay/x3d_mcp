@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from mcp.server.fastmcp import FastMCP
+from mcp_compat import FastMCP, call_tool
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
@@ -269,7 +269,7 @@ def mcp():
 
 
 def call(mcp, name, **args):
-    out = asyncio.run(mcp.call_tool(name, args))
+    out = asyncio.run(call_tool(mcp, name, args))
     content = out[0] if isinstance(out, tuple) else out
     return json.loads(content[0].text)
 

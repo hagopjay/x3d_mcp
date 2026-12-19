@@ -18,7 +18,7 @@ import json
 import re
 from pathlib import Path
 
-from mcp.server.fastmcp import FastMCP
+from mcp_compat import FastMCP
 
 from validation.semantic import validate_semantic as _validate_semantic
 from validation.validate import validate_xml

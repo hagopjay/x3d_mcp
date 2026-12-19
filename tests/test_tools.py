@@ -215,12 +215,12 @@ def test_convert_physics_scene_to_json_and_vrml():
 
 def test_convert_xml_to_xml_orders_defs_before_uses():
     import asyncio
-    from mcp.server.fastmcp import FastMCP
+    from mcp_compat import FastMCP, call_tool
     from tools.convert import register
     from validation.semantic import semantic_diagnostics
     mcp = FastMCP("t")
     register(mcp)
-    out = asyncio.run(mcp.call_tool(
+    out = asyncio.run(call_tool(mcp, 
         "convert_x3d", {"content": _PHYSICS_XML, "from_encoding": "xml",
                         "to_encoding": "xml"}))
     text = out[0][0].text if isinstance(out, tuple) else out[0].text
@@ -231,13 +231,13 @@ def test_set_field_tool_accepts_json_bool():
     """A JSON false must arrive as a bool, not an int pydantic then rejects (X-08)."""
     import asyncio
     import re
-    from mcp.server.fastmcp import FastMCP
+    from mcp_compat import FastMCP, call_tool
     from tools.granular import register, _scene
     mcp = FastMCP("t")
     register(mcp)
 
     def call(name, args):
-        out = asyncio.run(mcp.call_tool(name, args))
+        out = asyncio.run(call_tool(mcp, name, args))
         return (out[0][0] if isinstance(out, tuple) else out[0]).text
 
     _scene.reset()

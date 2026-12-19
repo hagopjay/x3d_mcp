@@ -12,7 +12,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from lxml import etree
-from mcp.server.fastmcp import FastMCP
+from mcp_compat import FastMCP, call_tool
 
 import tools.convert as convert_mod
 from tools import transfer as blob_tools
@@ -29,7 +29,7 @@ SCENES = sorted(p.stem for p in FIXTURES.glob("*.x3dj"))
 def _convert(content: str, to: str, source: str = "json") -> str:
     mcp = FastMCP("t")
     register(mcp)
-    out = asyncio.run(mcp.call_tool(
+    out = asyncio.run(call_tool(mcp, 
         "convert_x3d", {"content": content, "from_encoding": source, "to_encoding": to}))
     return (out[0][0] if isinstance(out, tuple) else out[0]).text
 
@@ -147,7 +147,7 @@ def _call(tool: str, args: dict) -> str:
     register(mcp)
     blob_tools.register(mcp)
     validate_tool.register(mcp)
-    out = asyncio.run(mcp.call_tool(tool, args))
+    out = asyncio.run(call_tool(mcp, tool, args))
     return (out[0][0] if isinstance(out, tuple) else out[0]).text
 
 
