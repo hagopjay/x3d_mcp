@@ -11,7 +11,7 @@ from x3d.x3d import (
     Box, Sphere, Cone, Cylinder,
     Transform, Viewpoint, DirectionalLight, PointLight, Background,
 )
-from mcp.server.fastmcp import FastMCP
+from mcp_compat import FastMCP
 
 
 GEOMETRY_MAP = {

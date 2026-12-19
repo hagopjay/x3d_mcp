@@ -6,12 +6,12 @@ Exposes validation pipeline as MCP tools.
 import json
 import re
 from collections import Counter
-from mcp.server.fastmcp import FastMCP
+from mcp_compat import FastMCP
 
 from validation.validate import validate_xml, validate_json
 from validation.llm_schema import PRESETS, restricted_schema, schema_report
 from validation.semantic import validate_semantic as _validate_semantic
-from mcp.server.fastmcp import Context
+from mcp_compat import Context
 from validation.autofix import autofix_containerfields
 from validation.repair import repair_x3d as _repair_x3d
 from validation.hints import gate as _hint_gate, repair_with_hints as _repair_with_hints

@@ -12,7 +12,7 @@ Session scenes live only as long as the connection.
 
 import weakref
 
-from mcp.server.fastmcp import Context, FastMCP
+from mcp_compat import Context, FastMCP
 
 from x3d_utils.scene import SceneManager, SceneError
 

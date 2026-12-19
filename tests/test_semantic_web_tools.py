@@ -15,7 +15,7 @@ from types import SimpleNamespace
 
 import pytest
 import rdflib
-from mcp.server.fastmcp import FastMCP
+from mcp_compat import FastMCP, call_tool
 from rdflib.compare import isomorphic
 
 from tools import semantic_web as sw_tools
@@ -58,7 +58,7 @@ def mcp():
 
 
 def call(mcp, name, args):
-    result = asyncio.run(mcp.call_tool(name, args))
+    result = asyncio.run(call_tool(mcp, name, args))
     content = result[0] if isinstance(result, tuple) else result
     return json.loads(content[0].text)
 

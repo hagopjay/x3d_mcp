@@ -13,7 +13,7 @@ The ideas and the witness code come from the Semantic Twin Lab Evidence Edition 
 import json
 import time
 
-from mcp.server.fastmcp import Context, FastMCP
+from mcp_compat import Context, FastMCP
 
 from transfer.tooling import holds_input, resolve_input, run_heavy
 from tools.semantic_web import _err, _scene

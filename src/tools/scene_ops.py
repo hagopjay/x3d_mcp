@@ -12,7 +12,7 @@ import json
 import os
 from lxml import etree
 
-from mcp.server.fastmcp import Context, FastMCP
+from mcp_compat import Context, FastMCP
 
 from transfer.errors import BlobError
 from transfer.outputs import (

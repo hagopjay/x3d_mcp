@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 from jsonschema import Draft202012Validator
-from mcp.server.fastmcp import FastMCP
+from mcp_compat import FastMCP, call_tool
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
@@ -80,7 +80,7 @@ def test_the_tool_returns_the_schema_and_refuses_an_unbounded_request():
     validate_tool.register(mcp)
 
     def call(**args):
-        out = asyncio.run(mcp.call_tool("x3d_json_schema", args))
+        out = asyncio.run(call_tool(mcp, "x3d_json_schema", args))
         return json.loads((out[0] if isinstance(out, tuple) else out)[0].text)
 
     ok = call(preset="starter")

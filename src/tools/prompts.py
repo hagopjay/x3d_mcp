@@ -12,7 +12,7 @@ to use this server's tool names; Nikhil's references several tools
 that don't exist here (e.g. x3d_parse_scene, x3d_scene_template).
 """
 
-from mcp.server.fastmcp import FastMCP
+from mcp_compat import FastMCP
 
 
 def register(mcp: FastMCP):

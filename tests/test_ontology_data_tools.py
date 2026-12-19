@@ -5,7 +5,7 @@ import json
 import time
 
 import pytest
-from mcp.server.fastmcp import FastMCP
+from mcp_compat import FastMCP, call_tool, uri_template
 
 from tools import claims as claim_tools
 from tools import semantics
@@ -25,7 +25,7 @@ def mcp():
 
 
 def call(mcp, name, args):
-    result = asyncio.run(mcp.call_tool(name, args))
+    result = asyncio.run(call_tool(mcp, name, args))
     content = result[0] if isinstance(result, tuple) else result
     return json.loads(content[0].text)
 
@@ -176,7 +176,7 @@ def test_placement_table_is_stable():
 
 def test_ontology_resources_registered(mcp):
     assert "x3d-ontology://turtle" in [str(r.uri) for r in asyncio.run(mcp.list_resources())]
-    assert any("placement" in str(t.uriTemplate) for t in asyncio.run(mcp.list_resource_templates()))
+    assert any("placement" in str(uri_template(t)) for t in asyncio.run(mcp.list_resource_templates()))
     turtle = asyncio.run(mcp.read_resource("x3d-ontology://turtle"))
     assert "Sphere" in list(turtle)[0].content[:2_000_000]
 

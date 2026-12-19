@@ -8,10 +8,12 @@ version = "0.1.0"
 description = "MCP server for generating, validating, and converting valid X3D content"
 requires-python = ">=3.12"
 dependencies = [
-    # mcp 2.x renamed FastMCP to MCPServer; src/ imports mcp.server.fastmcp.
+    # Both SDK majors work: src/mcp_compat.py maps 2.x's MCPServer (and its run()-time HTTP
+    # options) onto the 1.x FastMCP interface the tools are written against. CI runs both.
     # 1.29 is the first release with a fixed request-body cap on /mcp (4 MiB), which the
-    # blob tools' size limits are written against; large documents go through /blob.
-    "mcp>=1.29,<2",
+    # blob tools' size limits are written against (2.x keeps the same 4 MiB default);
+    # large documents go through /blob.
+    "mcp>=1.29,<3",
     "x3d>=4.0.65.5,<5",
     "lxml>=6.0",
     "xmlschema>=4.3",

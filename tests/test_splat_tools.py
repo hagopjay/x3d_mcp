@@ -17,7 +17,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
-from mcp.server.fastmcp import FastMCP
+from mcp_compat import FastMCP, call_tool, input_schema, output_schema
 
 from . import splat_fixtures as fx
 from .splat_fixtures import SPLAT_DIR, make_cloud, needs_real, real, write_spz
@@ -56,7 +56,7 @@ def mcp():
 
 
 def run(mcp, tool: str, /, **args) -> dict | str:
-    out = asyncio.run(mcp.call_tool(tool, args))
+    out = asyncio.run(call_tool(mcp, tool, args))
     if isinstance(out, tuple):
         out = out[0]
     text = out[0].text
@@ -94,10 +94,10 @@ def test_both_tools_are_registered_with_optional_path_and_blob_id(mcp):
     tools = {t.name: t for t in asyncio.run(mcp.list_tools())}
     assert {"splat_inspect", "splat_chunk"} <= set(tools)
     for name in ("splat_inspect", "splat_chunk"):
-        props = tools[name].inputSchema["properties"]
+        props = input_schema(tools[name])["properties"]
         assert props["path"]["default"] == "" and props["blob_id"]["default"] == ""
-        assert "ctx" not in props and not tools[name].inputSchema.get("required")
-        assert tools[name].outputSchema is None            # structured_output=False: the report is not sent twice
+        assert "ctx" not in props and not input_schema(tools[name]).get("required")
+        assert output_schema(tools[name]) is None            # structured_output=False: the report is not sent twice
 
 
 def test_inspect_by_blob_id_equals_the_function_and_by_path_agrees(mcp, spz_file):
@@ -483,9 +483,9 @@ def test_without_numpy_the_tools_say_how_to_install_it_and_the_server_skips_them
         "import server\n"
         "from tools import splats\n"
         "names = sorted(t.name for t in asyncio.run(server.mcp.list_tools()) if t.name.startswith('splat'))\n"
-        "from mcp.server.fastmcp import FastMCP\n"
+        "from mcp_compat import FastMCP, call_tool\n"
         "m = FastMCP('x'); splats.register(m)\n"
-        "res = asyncio.run(m.call_tool('splat_inspect', {'path': sys.argv[2]}))\n"
+        "res = asyncio.run(call_tool(m, 'splat_inspect', {'path': sys.argv[2]}))\n"
         "text = (res[0] if isinstance(res, tuple) else res)[0].text\n"
         "print(json.dumps({'available': splats.numpy_available(), 'names': names, 'text': text, "
         "'instructions': 'GAUSSIAN SPLATS' in server.INSTRUCTIONS}))\n", None, str(spz_file))

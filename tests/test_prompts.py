@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from mcp.server.fastmcp import FastMCP
+from mcp_compat import FastMCP
 
 from tools.prompts import register
 

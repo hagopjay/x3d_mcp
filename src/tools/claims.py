@@ -9,7 +9,7 @@ private directory to persist them).
 
 import json
 
-from mcp.server.fastmcp import Context, FastMCP
+from mcp_compat import Context, FastMCP
 
 from transfer.errors import BlobError
 from transfer.outputs import document_info

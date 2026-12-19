@@ -10,7 +10,7 @@ import keyword
 from lxml import etree
 import x3d.x3d as x3d_mod
 from x3d.x3d import X3D, Scene, component, head, meta, unit
-from mcp.server.fastmcp import Context, FastMCP
+from mcp_compat import Context, FastMCP
 
 from transfer.blobs import get_config
 from transfer.errors import BlobError

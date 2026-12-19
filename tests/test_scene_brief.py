@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 from lxml import etree
-from mcp.server.fastmcp import FastMCP
+from mcp_compat import FastMCP, call_tool, input_schema, output_schema
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
@@ -57,7 +57,7 @@ def mcp():
 
 
 def call(mcp, **args):
-    out = asyncio.run(mcp.call_tool("scene_brief", args))
+    out = asyncio.run(call_tool(mcp, "scene_brief", args))
     content = out[0] if isinstance(out, tuple) else out
     return json.loads(content[0].text), content[0].text
 
@@ -78,9 +78,9 @@ def body_without_timing(b: dict) -> dict:
 
 def test_registered_with_optional_inputs_no_output_schema_and_a_short_menu_entry(mcp):
     (tool,) = [t for t in asyncio.run(mcp.list_tools()) if t.name == "scene_brief"]
-    props = tool.inputSchema["properties"]
-    assert "ctx" not in props and not tool.inputSchema.get("required")
-    assert tool.outputSchema is None
+    props = input_schema(tool)["properties"]
+    assert "ctx" not in props and not input_schema(tool).get("required")
+    assert output_schema(tool) is None
     assert len(tool.description.encode()) < 3000
 
 

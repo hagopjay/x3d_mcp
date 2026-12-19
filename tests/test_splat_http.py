@@ -10,9 +10,7 @@ import time
 import httpx
 import pytest
 import uvicorn
-from mcp import ClientSession
-from mcp.client.streamable_http import streamablehttp_client
-from mcp.server.fastmcp import FastMCP
+from mcp_compat import FastMCP, http_session
 
 from .splat_fixtures import make_cloud, write_spz
 
@@ -65,10 +63,8 @@ def live(monkeypatch):
 
 def call(url: str, headers, name: str, args: dict) -> dict | str:
     async def go():
-        async with streamablehttp_client(url + "/mcp", headers=headers) as (r, w, _):
-            async with ClientSession(r, w) as s:
-                await s.initialize()
-                return (await s.call_tool(name, args)).content[0].text
+        async with http_session(url + "/mcp", headers) as s:
+            return (await s.call_tool(name, args)).content[0].text
     text = asyncio.run(go())
     try:
         return json.loads(text)

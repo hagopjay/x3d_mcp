@@ -17,7 +17,7 @@ from pathlib import Path
 # Ensure src is on the path for imports
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from mcp.server.fastmcp import FastMCP
+from mcp_compat import FastMCP
 from starlette.responses import JSONResponse
 
 from transfer import blobs as _blobs

@@ -6,7 +6,7 @@ the validators say) in a size the caller sets, without handing it the document o
 
 import json
 
-from mcp.server.fastmcp import Context, FastMCP
+from mcp_compat import Context, FastMCP
 
 from tools.granular import _scene_for
 from transfer.errors import BlobError

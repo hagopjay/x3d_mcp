@@ -15,7 +15,7 @@ import json
 from collections import OrderedDict
 from pathlib import Path
 
-from mcp.server.fastmcp import FastMCP
+from mcp_compat import FastMCP
 
 from x3d_utils import placement
 from x3d_utils.ontology import ONTOLOGY_PATH, PREFIXES, get_ontology

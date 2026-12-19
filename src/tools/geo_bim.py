@@ -20,7 +20,7 @@ that gap; it does not close it. Render it (CesiumJS) before calling the placemen
 import json
 from pathlib import Path
 
-from mcp.server.fastmcp import Context, FastMCP
+from mcp_compat import Context, FastMCP
 
 from transfer.binary import resolve_bytes_input
 from transfer.blobs import get_config, get_store, resolve_text, transport_is_http

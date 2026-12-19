@@ -14,7 +14,7 @@ import os
 import stat as _stat
 
 import anyio
-from mcp.server.fastmcp import Context, FastMCP
+from mcp_compat import Context, FastMCP
 
 from transfer.auth import tool_gate
 from transfer.blobs import clean_media_type, get_config, get_store, transport_is_http

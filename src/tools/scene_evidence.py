@@ -7,7 +7,7 @@ attribute. The answer carries verdict words, offsets and handles, not the quotes
 
 import json
 
-from mcp.server.fastmcp import Context, FastMCP
+from mcp_compat import Context, FastMCP
 
 from tools.granular import _scene_for
 from transfer.errors import BlobError

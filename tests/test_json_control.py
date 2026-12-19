@@ -16,7 +16,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from jsonschema import Draft202012Validator
-from mcp.server.fastmcp import FastMCP
+from mcp_compat import FastMCP, call_tool
 
 from tools.convert import _convert, _dropped_elements, _parse_xml_to_model, register
 from validation.defuse import reorder_defs_xml
@@ -97,6 +97,6 @@ def test_the_tool_gives_the_same_xml_as_the_function():
     mcp = FastMCP("t")
     register(mcp)
     text = JSON[0].read_text()
-    out = asyncio.run(mcp.call_tool("convert_x3d", {"content": text, "from_encoding": "json", "to_encoding": "xml"}))
+    out = asyncio.run(call_tool(mcp, "convert_x3d", {"content": text, "from_encoding": "json", "to_encoding": "xml"}))
     got = (out[0][0] if isinstance(out, tuple) else out[0]).text
     assert got == _convert(text, "json", "xml")[0] and json_to_xml(text).strip() in got.replace("\r", "")

@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from jsonschema import Draft202012Validator
 from lxml import etree
-from mcp.server.fastmcp import FastMCP
+from mcp_compat import FastMCP, call_tool, input_schema
 
 from tools.convert import register
 from validation.profile import profile_nodes
@@ -287,7 +287,7 @@ def test_instances_of_the_subset_are_valid_against_the_official_schema(profile):
 def _call(name, args):
     mcp = FastMCP("t")
     register(mcp)
-    out = asyncio.run(mcp.call_tool(name, args))
+    out = asyncio.run(call_tool(mcp, name, args))
     return (out[0][0] if isinstance(out, tuple) else out[0]).text
 
 
@@ -387,7 +387,7 @@ def test_default_reply_is_unchanged_by_the_return_modes(store):
 def test_the_tool_signature_gained_only_return_mode_after_the_original_parameters():
     m = FastMCP("sig")
     register(m)
-    props = {t.name: t.inputSchema for t in asyncio.run(m.list_tools())}["x3d_generation_schema"]
+    props = {t.name: input_schema(t) for t in asyncio.run(m.list_tools())}["x3d_generation_schema"]
     assert list(props["properties"]) == ["profile", "nodes", "max_nodes", "version", "include_schema", "return_mode"]
     assert props.get("required", []) == []
 

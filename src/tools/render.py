@@ -17,7 +17,7 @@ from pathlib import Path
 
 from lxml import etree
 
-from mcp.server.fastmcp import FastMCP, Image
+from mcp_compat import FastMCP, Image
 
 from x3d_utils.source import load_x3d_source
 
