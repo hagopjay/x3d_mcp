@@ -7,7 +7,7 @@ import hashlib
 import json
 from urllib.parse import quote
 
-from x3d_mcp.mcp_compat import FastMCP
+from x3d_mcp.mcp_compat import FastMCP, tool_content
 try:
     from mcp.server.fastmcp.exceptions import ToolError  # mcp 1.x
 except ImportError:
@@ -106,15 +106,14 @@ def read(mcp, uri):
 
 def search(mcp, **filters):
     result = asyncio.run(mcp.call_tool("search_examples", filters))
-    content = result[0] if isinstance(result, tuple) else result
-    return json.loads(content[0].text)
+    return json.loads(tool_content(result)[0].text)
 
 
 def test_resources_and_escaped_id_round_trip(mcp, rows):
     resource, = asyncio.run(mcp.list_resources())
     template, = asyncio.run(mcp.list_resource_templates())
     assert str(resource.uri) == "x3d://examples/index"
-    assert template.uriTemplate == "x3d://examples/{scene_id}"
+    assert (getattr(template, "uriTemplate", None) or template.uri_template) == "x3d://examples/{scene_id}"
     assert read(mcp, resource.uri)["record_count"] == 3
     hit, = search(mcp, query="CAFÉ")["results"]
     assert hit["uri"] == "x3d://examples/Basic%2FExamples%2FCaf%C3%A9%20%2B%201%23red%3F%252F"
@@ -167,7 +166,14 @@ def test_search_limits(mcp, invalid):
 
 
 def test_unrecognized_id_is_never_a_path(mcp):
-    with pytest.raises(ValueError, match="Unknown scene ID"):
+    errors = [ValueError]          # 1.x: ValueError("Unknown scene ID"); 2.x refuses the id before the handler runs
+    try:
+        from mcp.server.mcpserver.exceptions import ResourceNotFoundError
+        from mcp.server.mcpserver.resources.templates import ResourceSecurityError
+        errors += [ResourceNotFoundError, ResourceSecurityError]
+    except ImportError:
+        pass
+    with pytest.raises(tuple(errors)):
         read(mcp, "x3d://examples/..%2Farchives.json")
 
 

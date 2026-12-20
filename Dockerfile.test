@@ -9,6 +9,8 @@ COPY dataset/ dataset/
 COPY evaluation/ evaluation/
 COPY playground/ playground/
 COPY ci/ ci/
+COPY docs/ docs/
+COPY NOTICE-*.md ./
 COPY examples/ examples/
 
 RUN pip install --no-cache-dir ".[dev]"

@@ -28,7 +28,7 @@ dependencies = [
     # large documents go through /blob.
     "mcp>=1.29,<3",
     "x3d>=4.0.65.8,<5",    # 4.0.65.8 emits explicit non-default containerFields (scene.py relies on it)
-    "lxml>=6.0",
+    "lxml>=6.0.2",   # ErrorTypes.ERR_RESOURCE_LIMIT (validation/oversize.py)
     "xmlschema>=4.3",
     "jsonschema>=4.26",
     "rdflib>=7.1.1",  # pyshacl 0.30 requires it

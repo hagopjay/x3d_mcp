@@ -249,6 +249,33 @@ def _no_duplicate_members(pairs: list[tuple[str, object]]) -> dict:
     return obj
 
 
+_JSON_NESTING_LIMIT = 1000
+
+
+def _nesting_exceeds(text: str, limit: int = _JSON_NESTING_LIMIT) -> bool:
+    """True when text holds more than `limit` levels of [ or { outside strings. Only called once the text has
+    already failed to read as X3D JSON: Python 3.14's parser no longer raises RecursionError on deep input."""
+    depth = 0
+    in_string = escaped = False
+    for ch in text:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+        elif ch == '"':
+            in_string = True
+        elif ch in "[{":
+            depth += 1
+            if depth > limit:
+                return True
+        elif ch in "]}":
+            depth -= 1
+    return False
+
+
 def json_to_xml(text: str | dict, canonical: bool = True, stats: dict | None = None) -> str:
     """Convert X3D JSON (text or an already parsed object) to X3D XML text.
 
@@ -268,10 +295,14 @@ def json_to_xml(text: str | dict, canonical: bool = True, stats: dict | None = N
         except JsonConversionError:
             raise
         except ValueError as exc:
+            if _nesting_exceeds(text):
+                raise JsonConversionError("(root): JSON nested too deeply") from None
             raise JsonConversionError(f"(root): invalid JSON: {str(exc)[:120]}") from None
     else:
         doc = text
     if not isinstance(doc, dict) or "X3D" not in doc:
+        if isinstance(text, str) and _nesting_exceeds(text):
+            raise JsonConversionError("(root): JSON nested too deeply")
         raise JsonConversionError("(root): no top-level X3D key")
     root = doc["X3D"]
     if not isinstance(root, dict):
