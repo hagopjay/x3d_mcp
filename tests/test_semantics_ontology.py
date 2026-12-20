@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from x3d_utils.ontology import get_ontology
+from x3d_mcp.x3d_utils.ontology import get_ontology
 
 
 @pytest.fixture(scope="module")
@@ -72,8 +72,8 @@ def test_describe_term_unknown(onto):
 
 
 def test_mcp_tools_registered():
-    from mcp_compat import FastMCP, call_tool
-    from tools import semantics
+    from x3d_mcp.mcp_compat import FastMCP, call_tool
+    from x3d_mcp.tools import semantics
 
     mcp = FastMCP("test")
     semantics.register(mcp)
@@ -84,8 +84,8 @@ def test_mcp_tools_registered():
 
 
 def test_query_ontology_tool_output():
-    from mcp_compat import FastMCP, call_tool
-    from tools import semantics
+    from x3d_mcp.mcp_compat import FastMCP, call_tool
+    from x3d_mcp.tools import semantics
 
     mcp = FastMCP("test")
     semantics.register(mcp)
@@ -103,8 +103,8 @@ def test_query_ontology_tool_output():
 
 
 def test_query_ontology_bad_sparql():
-    from mcp_compat import FastMCP, call_tool
-    from tools import semantics
+    from x3d_mcp.mcp_compat import FastMCP, call_tool
+    from x3d_mcp.tools import semantics
 
     mcp = FastMCP("test")
     semantics.register(mcp)
@@ -117,3 +117,85 @@ def test_query_ontology_bad_sparql():
         content = content[0]
     payload = json.loads(content.text)
     assert "error" in payload
+
+
+# --- Issue #37 #3: untrusted SPARQL must not reach the network -------------
+
+def _listener():
+    """A local TCP listener that records whether anything connected."""
+    import socket
+    import threading
+
+    srv = socket.socket()
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(1)
+    srv.settimeout(0.5)
+    hits = []
+
+    def accept():
+        try:
+            conn, _ = srv.accept()
+            hits.append(conn.recv(64))
+            conn.close()
+        except OSError:
+            pass
+        finally:
+            srv.close()
+
+    thread = threading.Thread(target=accept)
+    thread.start()
+    return srv.getsockname()[1], hits, thread
+
+
+@pytest.mark.parametrize("template", [
+    "SELECT * WHERE {{ SERVICE <http://127.0.0.1:{port}/sparql> {{ ?s ?p ?o }} }}",
+    "SELECT * WHERE {{ ?a ?b ?c . SERVICE SILENT <http://127.0.0.1:{port}/x> {{ ?s ?p ?o }} }}",
+    "SELECT * FROM <http://127.0.0.1:{port}/g.ttl> WHERE {{ ?s ?p ?o }}",
+    "SELECT * FROM NAMED <http://127.0.0.1:{port}/g.ttl> WHERE {{ GRAPH ?g {{ ?s ?p ?o }} }}",
+])
+def test_query_rejects_remote_access(onto, template):
+    port, hits, thread = _listener()
+    with pytest.raises(ValueError, match="not allowed"):
+        onto.query(template.format(port=port))
+    thread.join()
+    assert hits == [], "query made an outbound request"
+
+
+def test_query_ontology_tool_reports_rejection():
+    from x3d_mcp.mcp_compat import FastMCP
+    from x3d_mcp.tools.semantics import register
+
+    mcp = FastMCP("t")
+    register(mcp)
+    fn = mcp._tool_manager.get_tool("query_ontology").fn
+    out = json.loads(fn("SELECT * WHERE { SERVICE <http://127.0.0.1:9/x> { ?s ?p ?o } }"))
+    assert "not allowed" in out["error"]
+
+
+def test_plain_queries_still_work(onto):
+    rows = onto.query("ASK { x3d:Sphere ?p ?o }")
+    assert rows == [{"ask": True}]
+
+
+def test_unrecognized_node_text_is_refused(onto):
+    from x3d_mcp.x3d_utils.ontology_guard import QueryRefused
+    with pytest.raises(QueryRefused):        # not a plain name: no query is built
+        onto.node_parents("not a node!")
+
+
+def test_resource_serves_bundled_ontology():
+    import asyncio
+    from x3d_mcp.mcp_compat import FastMCP
+    from x3d_mcp.tools.semantics import register
+    from x3d_mcp.x3d_utils.ontology import ONTOLOGY_PATH
+
+    async def verify():
+        server = FastMCP("ontology")
+        register(server)
+        resources = await server.list_resources()
+        resource = next(r for r in resources if str(r.uri) == "x3d://ontology/4.0")
+        assert (getattr(resource, "mimeType", None) or resource.mime_type) == "text/turtle"     # mcp 1.x / 2.x
+        (content,) = await server.read_resource(str(resource.uri))
+        assert content.content == ONTOLOGY_PATH.read_text(encoding="utf-8")
+
+    asyncio.run(verify())

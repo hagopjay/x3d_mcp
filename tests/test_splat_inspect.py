@@ -11,10 +11,10 @@ from . import splat_fixtures as spzfix
 from . import splat_fixtures as plyfix
 from . import test_splat_ply
 from .splat_fixtures import SPLAT_PLY as SYNTH, make_cloud, needs_real, real
-from transfer import chunk
-from transfer.cloud import SplatError
-from transfer.inspect_splats import LIMITS, detect_format, inspect_bytes, inspect_cloud
-from transfer.x3dtext import x3d_document, splat_node, digit_specs
+from x3d_mcp.transfer import chunk
+from x3d_mcp.transfer.cloud import SplatError
+from x3d_mcp.transfer.inspect_splats import LIMITS, detect_format, inspect_bytes, inspect_cloud
+from x3d_mcp.transfer.x3dtext import x3d_document, splat_node, digit_specs
 
 
 def codes(rep):
@@ -94,7 +94,7 @@ def test_ascii_ply_is_inspected_like_its_binary_twin():
 
 
 def test_ascii_ply_body_is_held_to_the_text_cap():
-    from transfer.cloud import SplatError
+    from x3d_mcp.transfer.cloud import SplatError
     with pytest.raises(SplatError, match="above the limit"):
         inspect_bytes(test_splat_ply.ascii_ply(make_cloud(100)), max_text_bytes=1000)
 
@@ -121,7 +121,7 @@ def test_x3d_with_mismatched_arrays_is_an_error():
 
 
 def test_x3d_concatenates_nodes_and_reads_the_chunk_envelope():
-    from transfer import spz
+    from x3d_mcp.transfer import spz
     cloud = spz.read_spz(spz_bytes(make_cloud(3000, sh_degree=1)))
     files, man = chunk.build_envelope(cloud, target=700)
     total = 0
@@ -234,7 +234,7 @@ def test_heavy_scene_is_flagged_by_count(monkeypatch):
 
 
 def test_memory_estimate_grows_linearly_and_orders_low_below_high():
-    from transfer.inspect_splats import memory_estimates
+    from x3d_mcp.transfer.inspect_splats import memory_estimates
     a, b = memory_estimates(1_000_000, 15, 1, 100), memory_estimates(2_000_000, 15, 1, 100)
     assert b["gpu_bytes_low"] == 2 * a["gpu_bytes_low"] and b["gpu_bytes_high"] == 2 * a["gpu_bytes_high"]
     assert a["gpu_bytes_low"] < a["gpu_bytes_high"] and a["float32_arrays_bytes"] == 4 * 1_000_000 * (14 + 45)
@@ -316,7 +316,7 @@ def test_malformed_splats_start_tag_is_reported_with_its_line():
 
 def test_pathological_start_tags_cost_flat_memory():
     import time, tracemalloc
-    from validation import oversize
+    from x3d_mcp.validation import oversize
     text = "<GaussianSplats " + 'a="1" ' * 1_000_000          # 6 MB, one million attributes, never closed
     tracemalloc.start(); t = time.perf_counter()
     assert oversize.find_big_start_tags(text) == []
@@ -386,7 +386,7 @@ def test_spherical_harmonics_on_only_some_nodes_is_diagnosed():
 
 
 def test_node_count_and_splat_count_are_capped_while_scanning(monkeypatch):
-    from transfer import inspect_splats
+    from x3d_mcp.transfer import inspect_splats
     monkeypatch.setattr(inspect_splats, "MAX_NODES", 3)
     with pytest.raises(SplatError, match="more than 3 GaussianSplats nodes"):
         inspect_bytes(_scene(_node(1) * 4))

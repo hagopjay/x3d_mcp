@@ -7,3 +7,8 @@ build/
 .env
 # X_ITE is fetched at build time (python -m playground.fetch_xite)
 playground/vendor/
+.venv/
+.venv-wheel/
+.ruff_cache/
+.DS_Store
+nbproject/private/

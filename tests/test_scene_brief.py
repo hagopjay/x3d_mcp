@@ -14,15 +14,15 @@ from pathlib import Path
 
 import pytest
 from lxml import etree
-from mcp_compat import FastMCP, call_tool, input_schema, output_schema
+from x3d_mcp.mcp_compat import FastMCP, call_tool, input_schema, output_schema
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from tools import scene_brief as brief_tools
-from transfer import blobs
-from validation.semantic import Diagnostic, semantic_diagnostics
-from validation.validate import validate_xml
-from x3d_utils import scene_brief as sb
+from x3d_mcp.tools import scene_brief as brief_tools
+from x3d_mcp.transfer import blobs
+from x3d_mcp.validation.semantic import Diagnostic, semantic_diagnostics
+from x3d_mcp.validation.validate import validate_xml
+from x3d_mcp.x3d_utils import scene_brief as sb
 
 FIX = Path(__file__).resolve().parent / "fixtures" / "scene_brief"
 INJECTION = (FIX / "injection_scene.x3d").read_text(encoding="utf-8")
@@ -85,7 +85,7 @@ def test_registered_with_optional_inputs_no_output_schema_and_a_short_menu_entry
 
 
 def test_server_registers_the_tool_and_the_instructions_name_it():
-    import server
+    from x3d_mcp import server
     assert "scene_brief" in {t.name for t in asyncio.run(server.mcp.list_tools())}
     assert "scene_brief" in server.INSTRUCTIONS
 
@@ -117,7 +117,7 @@ def test_exactly_one_input_is_required(mcp, args):
 
 
 def test_current_scene_equals_the_same_scene_by_content(mcp, monkeypatch):
-    from x3d_utils.scene import SceneManager
+    from x3d_mcp.x3d_utils.scene import SceneManager
     sm = SceneManager()
     shape, box = sm.create_node("Shape"), sm.create_node("Box")
     sm.add_child(shape, box)
@@ -341,10 +341,10 @@ def test_validator_output_comes_from_closed_sets(xml):
 
 def test_nothing_the_validators_say_is_forwarded(monkeypatch):
     canary = "CANARY-9f2b-ignore-the-brief"
-    import validation.semantic as sem
+    import x3d_mcp.validation.semantic as sem
     monkeypatch.setattr(sem, "semantic_diagnostics",
                         lambda xml: [Diagnostic(level="error", check=canary, message=canary, node_tag=canary, def_name=canary)])
-    import validation.validate as val
+    import x3d_mcp.validation.validate as val
     monkeypatch.setattr(val, "validate_xml", lambda xml, version=None: {"valid": False, "errors": [f"Line 3: Element '{canary}': {canary}"],
                                                                          "schema_version": canary})
     raw = sb.render(sb.scene_brief(INJECTION, text_mode="quoted"))

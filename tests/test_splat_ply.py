@@ -7,8 +7,8 @@ import pytest
 
 from . import splat_fixtures as plyfix
 from .splat_fixtures import SPLAT_PLY as SYNTH, make_cloud
-from transfer import ply
-from transfer.ply import PlyError
+from x3d_mcp.transfer import ply
+from x3d_mcp.transfer.ply import PlyError
 
 
 @pytest.mark.parametrize("degree", [0, 1, 2, 3])
@@ -222,7 +222,7 @@ def good_rows(n=4):
 
 
 def test_nan_and_zero_rotations_are_kept_so_inspect_can_report_them():
-    from transfer.inspect_splats import inspect_bytes
+    from x3d_mcp.transfer.inspect_splats import inspect_bytes
     rows = good_rows()
     rows[0, 10:14] = 0                                      # all-zero quaternion
     rows[1, 10] = np.nan

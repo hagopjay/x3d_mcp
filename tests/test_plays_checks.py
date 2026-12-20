@@ -3,7 +3,7 @@
 The first thirteen checks were written from the 15 misses of blind court 3 in x3d.loom flywheel/court-3, so their
 tests are regression tests, not a held-out score. The last seven come from the editor's own list. Each check has the
 mistake, its corrected twin, and the cases it must leave alone."""
-from validation.semantic import semantic_diagnostics
+from x3d_mcp.validation.semantic import semantic_diagnostics
 
 TAIL = "</Scene></X3D>"
 NAMES = ("timesensor-start-in-past", "drag-limits-swapped", "follower-no-smoothing", "script-handler-missing",

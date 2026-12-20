@@ -17,7 +17,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from x3d_utils import x3dtrace as T
+from x3d_mcp.x3d_utils import x3dtrace as T
 
 FX = json.loads((Path(__file__).resolve().parent / "fixtures" / "trace_conformance.json").read_text(encoding="utf-8"))
 
@@ -34,7 +34,7 @@ def test_engine_copy_matches_the_recorded_sha256():
     notice = (ROOT / "NOTICE-x3dtrace.md").read_text(encoding="utf-8")
     m = re.search(r"x3dtrace\.py sha256 ([0-9a-f]{64})", notice)
     assert m, "NOTICE-x3dtrace.md must record the sha256 of the vendored engine"
-    assert hashlib.sha256((ROOT / "src" / "x3d_utils" / "x3dtrace.py").read_bytes()).hexdigest() == m.group(1)
+    assert hashlib.sha256((ROOT / "src" / "x3d_mcp" / "x3d_utils" / "x3dtrace.py").read_bytes()).hexdigest() == m.group(1)
 
 
 @pytest.mark.parametrize("r", [pytest.param(r, id=r["id"]) for r in FX["value_status"]])

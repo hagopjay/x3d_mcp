@@ -17,7 +17,7 @@ from mcap.writer import CompressionType  # noqa: E402
 from mcap_ros2.reader import read_ros2_messages  # noqa: E402
 from mcap_ros2.writer import Writer as Ros2Writer  # noqa: E402
 
-SRC = Path(__file__).resolve().parents[1] / "src" / "x3d_utils" / "mcap_reader.py"
+SRC = Path(__file__).resolve().parents[1] / "src" / "x3d_mcp" / "x3d_utils" / "mcap_reader.py"
 
 
 def _load(text=None):

@@ -7,9 +7,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from validation import listvalues  # noqa: E402
-from validation.hints import repair_with_hints  # noqa: E402
-from validation.validate import validate_xml, validate_xml_with_hints  # noqa: E402
+from x3d_mcp.validation import listvalues  # noqa: E402
+from x3d_mcp.validation.hints import repair_with_hints  # noqa: E402
+from x3d_mcp.validation.validate import validate_xml, validate_xml_with_hints  # noqa: E402
 
 
 def _points(n: int, colours: list[str], extra: str = "") -> str:

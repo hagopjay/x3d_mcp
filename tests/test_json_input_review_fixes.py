@@ -13,13 +13,13 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from lxml import etree
-from mcp_compat import FastMCP, call_tool, input_schema
+from x3d_mcp.mcp_compat import FastMCP, call_tool, input_schema
 
-import tools.convert as convert_mod
-import x3d_utils.json2xml as j2x
-from tools import convert, validate_tool
-from transfer import blobs, tooling
-from x3d_utils.json2xml import JsonConversionError, json_to_xml
+import x3d_mcp.tools.convert as convert_mod
+import x3d_mcp.x3d_utils.json2xml as j2x
+from x3d_mcp.tools import convert, validate_tool
+from x3d_mcp.transfer import blobs, tooling
+from x3d_mcp.x3d_utils.json2xml import JsonConversionError, json_to_xml
 
 
 @pytest.fixture(autouse=True)
@@ -81,7 +81,7 @@ def test_xml_source_with_typed_field_values_does_not_raise(wrapper, to):
 
 def test_xml_field_values_are_written_back_as_written():
     out, ok = convert_mod._convert(_typed_xml(XML_SCRIPT), "xml", "xml")
-    root = etree.fromstring(out.split("?>", 1)[1].split("\n", 1)[1].encode())
+    root = etree.fromstring(out[out.index("<X3D"):].encode())
     got = {f.get("type"): f.get("value") for f in root.iter("field")}
     assert got == dict(TYPED)
 

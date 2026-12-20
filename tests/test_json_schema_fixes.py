@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from validation.validate import (
+from x3d_mcp.validation.validate import (
     JSON_SCHEMA_PATH, _fix_navigationinfo_type, load_json_schema, validate_json,
 )
 

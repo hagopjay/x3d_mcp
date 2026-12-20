@@ -18,7 +18,7 @@ pytestmark = pytest.mark.skipif(
 SCRIPT = textwrap.dedent(
     """
     import os, sys, threading, time
-    from x3d_utils.ontology_guard import run_bounded, QueryTimeout
+    from x3d_mcp.x3d_utils.ontology_guard import run_bounded, QueryTimeout
 
     def add(a, b):
         return a + b

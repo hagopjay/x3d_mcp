@@ -5,13 +5,10 @@ https://github.com/niknarra/x3d-mcp/blob/main/tests/test_generation.py
 (Nikhil Narra, Nicholas Polys -- Virginia Tech / Web3D Consortium).
 """
 
-import sys
 import pytest
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from tools.render import _x3dom_page, _x3dom_starter
+from x3d_mcp.tools.render import _x3dom_page, _x3dom_starter
 
 
 def test_basic_page():
@@ -49,7 +46,7 @@ def test_custom_dimensions():
 
 
 def test_default_dimensions_are_hd():
-    from tools.render import _DEFAULT_WIDTH, _DEFAULT_HEIGHT
+    from x3d_mcp.tools.render import _DEFAULT_WIDTH, _DEFAULT_HEIGHT
     assert (_DEFAULT_WIDTH, _DEFAULT_HEIGHT) == (1280, 720)
     assert _DEFAULT_WIDTH * 9 == _DEFAULT_HEIGHT * 16
     for html in (_x3dom_page("<box></box>"), _x3dom_starter()):
@@ -85,7 +82,7 @@ def test_starter_generates_complete_page():
 # ---- helpers that don't need a browser ----
 
 def test_ensure_full_x3d_wraps_fragment():
-    from tools.render import _ensure_full_x3d
+    from x3d_mcp.tools.render import _ensure_full_x3d
     out = _ensure_full_x3d('<Shape><Box/></Shape>')
     assert out.lstrip().startswith("<?xml")
     assert "<X3D" in out and "<Scene>" in out and "<Box/>" in out
@@ -95,7 +92,7 @@ def test_ensure_full_x3d_wraps_fragment():
 
 
 def test_xite_page_loads_scene():
-    from tools.render import _xite_page
+    from x3d_mcp.tools.render import _xite_page
     html = _xite_page(320, 240)
     assert "x_ite" in html
     assert 'src="scene.x3d"' in html
@@ -106,7 +103,7 @@ def test_xite_page_loads_scene():
 def test_render_xite_smoke():
     pytest.importorskip("playwright")
     import asyncio
-    from tools.render import _render_xite_async
+    from x3d_mcp.tools.render import _render_xite_async
     scene = (
         '<X3D profile="Immersive" version="4.1"><Scene>'
         '<Viewpoint position="0 0 6"/>'
@@ -122,7 +119,7 @@ def test_render_xite_smoke():
 def test_render_xite_path_smoke(tmp_path):
     pytest.importorskip("playwright")
     import asyncio
-    from tools.render import _render_xite_path_async
+    from x3d_mcp.tools.render import _render_xite_path_async
     f = tmp_path / "scene.x3d"
     f.write_text(
         '<X3D profile="Immersive" version="4.1"><Scene>'
@@ -152,7 +149,7 @@ def _png(size, fill, rect=None, rect_fill=(200, 40, 40)):
 
 
 def test_analyze_frame_blank_background_only():
-    from tools.render import analyze_frame, frame_warning
+    from x3d_mcp.tools.render import analyze_frame, frame_warning
     stats = analyze_frame(_png((320, 180), (10, 10, 12)))
     assert stats["status"] == "blank"
     assert stats["background_rgb"] == [10, 10, 12]
@@ -161,7 +158,7 @@ def test_analyze_frame_blank_background_only():
 
 
 def test_analyze_frame_ok_with_visible_object():
-    from tools.render import analyze_frame, frame_warning
+    from x3d_mcp.tools.render import analyze_frame, frame_warning
     stats = analyze_frame(_png((320, 180), (10, 10, 12), rect=(100, 50, 220, 130)))
     assert stats["status"] == "ok"
     assert stats["bbox"] == (100, 50, 220, 130)
@@ -169,7 +166,7 @@ def test_analyze_frame_ok_with_visible_object():
 
 
 def test_analyze_frame_sparse_for_tiny_object():
-    from tools.render import analyze_frame, frame_warning
+    from x3d_mcp.tools.render import analyze_frame, frame_warning
     # 8x8 px in a 320x180 frame is ~0.11% of pixels: present but tiny.
     stats = analyze_frame(_png((320, 180), (10, 10, 12), rect=(10, 10, 18, 18)))
     assert stats["status"] == "sparse"
@@ -177,7 +174,7 @@ def test_analyze_frame_sparse_for_tiny_object():
 
 
 def test_analyze_frame_ignores_dither_noise():
-    from tools.render import analyze_frame
+    from x3d_mcp.tools.render import analyze_frame
     # a one-level difference is below the tolerance and must not count
     stats = analyze_frame(_png((320, 180), (10, 10, 12), rect=(0, 0, 160, 180),
                                rect_fill=(11, 11, 13)))
@@ -185,13 +182,13 @@ def test_analyze_frame_ignores_dither_noise():
 
 
 def test_analyze_frame_rejects_garbage():
-    from tools.render import analyze_frame, frame_warning
+    from x3d_mcp.tools.render import analyze_frame, frame_warning
     assert analyze_frame(b"not a png") is None
     assert frame_warning(None) == ""
 
 
 def test_image_result_attaches_warning_only_when_needed():
-    from tools.render import _image_result
+    from x3d_mcp.tools.render import _image_result
     blank = _image_result(_png((320, 180), (10, 10, 12)))
     assert isinstance(blank, list) and len(blank) == 2
     ok = _image_result(_png((320, 180), (10, 10, 12), rect=(100, 50, 220, 130)))
@@ -201,7 +198,7 @@ def test_image_result_attaches_warning_only_when_needed():
 # ---- X_ITE script URL: pinned by default, overridable for offline hosts ----
 
 def test_xite_url_is_pinned_not_latest():
-    from tools.render import _xite_js_url, _XITE_VERSION
+    from x3d_mcp.tools.render import _xite_js_url, _XITE_VERSION
     url = _xite_js_url()
     assert "@latest" not in url
     assert f"x_ite@{_XITE_VERSION}/" in url
@@ -209,9 +206,18 @@ def test_xite_url_is_pinned_not_latest():
 
 
 def test_xite_url_env_override(monkeypatch):
-    from tools.render import _xite_js_url, _xite_page, _XITE_ENV
+    from x3d_mcp.tools.render import _xite_js_url, _xite_page, _XITE_ENV
     monkeypatch.setenv(_XITE_ENV, "http://127.0.0.1:3000/x_ite.min.js")
     assert _xite_js_url() == "http://127.0.0.1:3000/x_ite.min.js"
     assert 'src="http://127.0.0.1:3000/x_ite.min.js"' in _xite_page(320, 240)
     monkeypatch.setenv(_XITE_ENV, "   ")
     assert "jsdelivr" in _xite_js_url()          # blank override falls back
+
+
+# --- Issue #37 #14: the renderer must load a pinned X_ITE ------------------
+
+def test_xite_cdn_is_pinned():
+    import re
+    from x3d_mcp.tools.render import _XITE_CDN_JS
+    assert "@latest" not in _XITE_CDN_JS
+    assert re.search(r"x_ite@\d+\.\d+\.\d+/", _XITE_CDN_JS), _XITE_CDN_JS

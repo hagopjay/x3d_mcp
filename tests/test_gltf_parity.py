@@ -41,7 +41,7 @@ def test_published_table_is_current(results):
 
 
 def test_file_checks_never_leave_the_scene_folder(tmp_path):
-    from validation import semantic
+    from x3d_mcp.validation import semantic
     (tmp_path / "scene").mkdir()
     (tmp_path / "secret.png").write_bytes(b"not an image")
     text = gp.doc(gp.tex('"../secret.png"'))
@@ -50,5 +50,5 @@ def test_file_checks_never_leave_the_scene_folder(tmp_path):
 
 
 def test_plain_call_reads_no_files():
-    from validation import semantic
+    from x3d_mcp.validation import semantic
     assert "url-unresolved" not in [d.check for d in semantic.semantic_diagnostics(gp.doc(gp.tex('"gone.png"')))]

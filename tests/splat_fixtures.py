@@ -20,8 +20,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from transfer.cloud import SH_DIMS, SplatCloud
-from transfer.spz import COLOR_SCALE, MAGIC, SQRT1_2
+from x3d_mcp.transfer.cloud import SH_DIMS, SplatCloud
+from x3d_mcp.transfer.spz import COLOR_SCALE, MAGIC, SQRT1_2
 
 SPLAT_DIR = os.environ.get("X3D_SPLAT_FIXTURES", "")
 SPLAT_PLY = os.environ.get("X3D_SPLAT_PLY", "")

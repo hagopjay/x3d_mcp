@@ -44,7 +44,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from validation.hints import apply_fix, gate  # noqa: E402
+from x3d_mcp.validation.hints import apply_fix, gate  # noqa: E402
 
 CORPUS = ROOT / "evaluation" / "exact_fix" / "corpus.jsonl"
 RUNS = ROOT / "evaluation" / "exact_fix" / "model_runs"

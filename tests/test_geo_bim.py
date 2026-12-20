@@ -17,13 +17,13 @@ import sys
 from pathlib import Path
 
 import pytest
-from mcp_compat import FastMCP, call_tool
+from x3d_mcp.mcp_compat import FastMCP, call_tool
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from tools import geo_bim  # noqa: E402
-from transfer import blobs  # noqa: E402
-from x3d_utils import geotiles as g  # noqa: E402
+from x3d_mcp.tools import geo_bim  # noqa: E402
+from x3d_mcp.transfer import blobs  # noqa: E402
+from x3d_mcp.x3d_utils import geotiles as g  # noqa: E402
 
 # x3d.loom x3d.geo/cesium-leg results for 37.2284, -80.4234, 592.4 (x3d.demo cesium-twin/v1/data/tileset.json)
 LOOM_CONFLUENCE_ROOT = [0.9860640643693993, 0.1663660450912419, 0.0, 0.0, -0.10065043568486373, 0.5965627038710697,

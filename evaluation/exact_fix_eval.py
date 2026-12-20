@@ -38,9 +38,9 @@ sys.path.insert(0, str(ROOT))
 
 from lxml import etree  # noqa: E402
 
-from validation.hints import _model, apply_fix, gate, repair_with_hints  # noqa: E402
-from validation.repair import repair_x3d  # noqa: E402
-from validation.validate import validate_xml  # noqa: E402
+from x3d_mcp.validation.hints import _model, apply_fix, gate, repair_with_hints  # noqa: E402
+from x3d_mcp.validation.repair import repair_x3d  # noqa: E402
+from x3d_mcp.validation.validate import validate_xml  # noqa: E402
 
 OUT = ROOT / "evaluation" / "exact_fix"
 COLOUR_TYPES = {"SFColor", "MFColor", "SFColorRGBA", "MFColorRGBA"}
@@ -76,7 +76,7 @@ def load_seeds(seed: int) -> dict[str, str]:
     raw: dict[str, str] = {}
     for p in sorted(glob.glob(str(ROOT / "examples/scenes/*.x3d")) + glob.glob(str(ROOT / "output/*.x3d"))):
         raw[Path(p).relative_to(ROOT).as_posix()] = Path(p).read_text()
-    from x3d_utils.json2xml import json_to_xml
+    from x3d_mcp.x3d_utils.json2xml import json_to_xml
     for p in sorted(glob.glob(str(ROOT / "tests/fixtures/json/*.x3dj"))) + [str(ROOT / "tests/fixtures/HelloWorld.json")]:
         raw[Path(p).relative_to(ROOT).as_posix()] = json_to_xml(Path(p).read_text())
     from dataset.generators.numeric_sequences import (generate_extrusion, generate_indexed_face_set,

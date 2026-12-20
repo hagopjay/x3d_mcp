@@ -17,8 +17,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from mcp_compat import call_tool, tool_content  # noqa: E402
-from tools import aov  # noqa: E402
+from x3d_mcp.mcp_compat import call_tool, tool_content  # noqa: E402
+from x3d_mcp.tools import aov  # noqa: E402
 
 HAS_BIN = aov.find_binary() is not None
 needs_bin = pytest.mark.skipif(not HAS_BIN, reason="x3d-view not built (set X3D_VIEW_BIN)")
@@ -60,7 +60,7 @@ def unproject(cam: dict, u: float, v: float, z: float) -> np.ndarray:
 
 
 def test_needs_exactly_one_source():
-    from mcp_compat import FastMCP
+    from x3d_mcp.mcp_compat import FastMCP
     srv = FastMCP("t")
     aov.register(srv)
     for args in ({}, {"path": "a.x3d", "content": "<X3D/>"}):
@@ -127,7 +127,7 @@ def test_changed_file_is_caught(tmp_path):
 
 @needs_bin
 def test_tool_returns_image_and_summary(tmp_path):
-    from mcp_compat import FastMCP
+    from x3d_mcp.mcp_compat import FastMCP
     srv = FastMCP("t")
     aov.register(srv)
     out = asyncio.run(call_tool(srv, "render_aovs", {"content": SCENE, "out_dir": str(tmp_path / "o"),

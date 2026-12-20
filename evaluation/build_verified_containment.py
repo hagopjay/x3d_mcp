@@ -30,9 +30,9 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "evaluation"))
 
 from cross_validate_ontology import minimal_doc  # noqa: E402
-from validation.semantic import _type_ancestry, _field_accepts  # noqa: E402
-from validation.validate import SCHEMAS_DIR, XSD_PATHS, validate_xml  # noqa: E402
-from x3d_utils.x3duom import X3DUOM  # noqa: E402
+from x3d_mcp.validation.semantic import _type_ancestry, _field_accepts  # noqa: E402
+from x3d_mcp.validation.validate import SCHEMAS_DIR, XSD_PATHS, validate_xml  # noqa: E402
+from x3d_mcp.x3d_utils.x3duom import X3DUOM  # noqa: E402
 
 OUT = SCHEMAS_DIR / "verified-containment.json"
 

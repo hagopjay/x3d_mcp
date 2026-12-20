@@ -28,11 +28,11 @@ from lxml import etree
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from x3d_utils.xpath_mini import compile_expr, variables  # noqa: E402
+from x3d_mcp.x3d_utils.xpath_mini import compile_expr, variables  # noqa: E402
 
 XSL = "http://www.w3.org/1999/XSL/Transform"
 NS = {"xsl": XSL}
-OUT = ROOT / "src" / "validation" / "schemas" / "X3dToTurtle-tables.json"
+OUT = ROOT / "src" / "x3d_mcp" / "validation" / "schemas" / "X3dToTurtle-tables.json"
 DTD_VERSIONS = ("3.3", "4.0", "4.1")
 
 # Expected texts of the two variables that walk ancestors; scene_rdf computes them in Python, so a

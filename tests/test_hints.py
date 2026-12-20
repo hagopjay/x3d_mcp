@@ -10,10 +10,10 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from mcp_compat import FastMCP, call_tool  # noqa: E402
+from x3d_mcp.mcp_compat import FastMCP, call_tool  # noqa: E402
 
-from validation.hints import apply_fix, gate, repair_with_hints, semantic_hints  # noqa: E402
-from validation.validate import validate_xml, validate_xml_with_hints  # noqa: E402
+from x3d_mcp.validation.hints import apply_fix, gate, repair_with_hints, semantic_hints  # noqa: E402
+from x3d_mcp.validation.validate import validate_xml, validate_xml_with_hints  # noqa: E402
 
 BASE = """<?xml version="1.0" encoding="UTF-8"?>
 <X3D profile="Interactive" version="4.0"><head><meta name="title" content="t"/></head><Scene>
@@ -132,7 +132,7 @@ def test_long_list_values_do_not_hang_the_pattern_check():
 
 
 def _call(tool: str, **args) -> str:
-    from tools import validate_tool
+    from x3d_mcp.tools import validate_tool
     mcp = FastMCP("t")
     validate_tool.register(mcp)
     out = asyncio.run(call_tool(mcp, tool, args))

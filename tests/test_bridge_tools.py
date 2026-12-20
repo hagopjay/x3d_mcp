@@ -20,12 +20,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 mujoco = pytest.importorskip("mujoco")
 
-from mujoco_bridge.contract import DEFAULT_RECIPE, DEFAULT_TARGET, compile_recipe, js_num, mj_to_x3d  # noqa: E402
-from mujoco_bridge.safety import UnsafeInput, MAX_BODIES  # noqa: E402
-from mujoco_bridge.scene_io import read_contact_arm_scene, read_package, write_package  # noqa: E402
-from mujoco_bridge.sim import simulate  # noqa: E402
-from mujoco_bridge.snapshot import mjcf_to_x3d  # noqa: E402
-from tools.bridge_tools import mjcf_to_x3d_impl, simulate_impl, validate_scene_impl  # noqa: E402
+from x3d_mcp.mujoco_bridge.contract import DEFAULT_RECIPE, DEFAULT_TARGET, compile_recipe, js_num, mj_to_x3d  # noqa: E402
+from x3d_mcp.mujoco_bridge.safety import UnsafeInput, MAX_BODIES  # noqa: E402
+from x3d_mcp.mujoco_bridge.scene_io import read_contact_arm_scene, read_package, write_package  # noqa: E402
+from x3d_mcp.mujoco_bridge.sim import simulate  # noqa: E402
+from x3d_mcp.mujoco_bridge.snapshot import mjcf_to_x3d  # noqa: E402
+from x3d_mcp.tools.bridge_tools import mjcf_to_x3d_impl, simulate_impl, validate_scene_impl  # noqa: E402
 
 FIX = Path(__file__).parent / "fixtures" / "bridge"
 SCENE = FIX / "contact-arm.x3d"
@@ -288,7 +288,7 @@ def test_write_package_refuses_mismatched_scene():
 # ---------------------------------------------------------------- MCP surface
 
 def test_tools_registered_on_the_server():
-    import server
+    from x3d_mcp import server
     names = {t.name for t in asyncio.run(server.mcp.list_tools())}
     assert {"validate_scene", "mjcf_to_x3d", "simulate"} <= names
 

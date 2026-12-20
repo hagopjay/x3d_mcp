@@ -5,12 +5,7 @@ https://github.com/niknarra/x3d-mcp/blob/main/tests/test_animation.py
 (Nikhil Narra, Nicholas Polys -- Virginia Tech / Web3D Consortium).
 """
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-
-from tools.animate import _animate, _add_route, _animation_info
+from x3d_mcp.tools.animate import _animate, _add_route, _animation_info
 
 
 ANIM_SCENE = '''<?xml version="1.0" encoding="UTF-8"?>
@@ -230,3 +225,33 @@ def test_examples_topic():
 def test_unknown_topic_returns_overview():
     result = _animation_info("some_unknown_thing")
     assert "Animation System Overview" in result
+
+
+# --- Issue #37 #11: DEF names are data, not XPath -------------------------
+
+def test_animate_def_with_apostrophe():
+    src = ('<X3D profile="Interchange" version="4.1"><Scene>'
+           '<Transform DEF="Bob&apos;s"/></Scene></X3D>')
+    out = _animate(src, "Bob's", "translation", "0 0 0", "0 1 0")
+    assert "<TimeSensor" in out
+
+
+def test_animate_missing_def_with_apostrophe_reports_not_found():
+    src = ('<X3D profile="Interchange" version="4.1"><Scene>'
+           '<Transform DEF="T"/></Scene></X3D>')
+    out = _animate(src, "it's", "translation", "0 0 0", "0 1 0")
+    assert "<TimeSensor" not in out
+    assert "T" in out  # lists the available DEFs
+
+
+def test_repeat_animation_keeps_unique_defs_and_valid_routes():
+    from lxml import etree
+    from x3d_mcp.validation.validate import validate_xml
+    xml = ANIM_SCENE
+    for _ in range(3):
+        xml = _animate(xml, "Spinner", "translation", "0 0 0", "1 2 3")
+    root = etree.fromstring(xml.encode())
+    names = root.xpath("//@DEF")
+    assert len(set(names)) == len(names)
+    assert len(root.findall(".//ROUTE")) == 6
+    assert validate_xml(xml)["valid"]

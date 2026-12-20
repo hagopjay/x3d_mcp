@@ -17,21 +17,21 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
-from mcp_compat import FastMCP, call_tool, input_schema, output_schema
+from x3d_mcp.mcp_compat import FastMCP, call_tool, input_schema, output_schema
 
 from . import splat_fixtures as fx
 from .splat_fixtures import SPLAT_DIR, make_cloud, needs_real, real, write_spz
 
 SRC = Path(__file__).resolve().parent.parent / "src"
 
-from tools import splats, validate_tool
-from tools import transfer as blob_tools
-from transfer import blobs, chunk
-from transfer.blobs import BlobConfig
-from transfer.inspect_splats import inspect_bytes
-from transfer.limits import SplatLimits
-from validation.semantic import validate_semantic
-from validation.validate import validate_xml
+from x3d_mcp.tools import splats, validate_tool
+from x3d_mcp.tools import transfer as blob_tools
+from x3d_mcp.transfer import blobs, chunk
+from x3d_mcp.transfer.blobs import BlobConfig
+from x3d_mcp.transfer.inspect_splats import inspect_bytes
+from x3d_mcp.transfer.limits import SplatLimits
+from x3d_mcp.validation.semantic import validate_semantic
+from x3d_mcp.validation.validate import validate_xml
 
 TOKEN = "t" * 8 + "k" * 40
 
@@ -113,7 +113,7 @@ def test_inspect_by_blob_id_equals_the_function_and_by_path_agrees(mcp, spz_file
 def test_inspect_accepts_ply_and_x3d_text(mcp):
     cloud = make_cloud(500)
     assert run(mcp, "splat_inspect", blob_id=put(fx.write_ply(cloud)))["format"] == "ply"
-    from transfer.x3dtext import digit_specs, splat_node, x3d_document
+    from x3d_mcp.transfer.x3dtext import digit_specs, splat_node, x3d_document
     text = x3d_document(splat_node(cloud, digit_specs("bridge", cloud))).encode()
     assert run(mcp, "splat_inspect", blob_id=put(text))["format"] == "x3d-xml"
 
@@ -336,7 +336,7 @@ def test_server_limits_apply_to_both_tools(mcp, monkeypatch):
     err = run(mcp, "splat_chunk", blob_id=bid)["error"]
     assert "X3D_MCP_SPLAT_MAX_OUTPUT_BYTES" in err and "above the limit of 102,400" in err
     monkeypatch.delenv("X3D_MCP_SPLAT_MAX_OUTPUT_BYTES")
-    from transfer.x3dtext import digit_specs, splat_node, x3d_document
+    from x3d_mcp.transfer.x3dtext import digit_specs, splat_node, x3d_document
     cloud = make_cloud(500)
     text = x3d_document(splat_node(cloud, digit_specs("bridge", cloud))).encode()
     monkeypatch.setenv("X3D_MCP_SPLAT_MAX_TEXT_BYTES", str(len(text) - 1))
@@ -345,7 +345,7 @@ def test_server_limits_apply_to_both_tools(mcp, monkeypatch):
 
 
 def test_limits_come_from_the_environment_and_bad_values_are_named():
-    from transfer.errors import ConfigError
+    from x3d_mcp.transfer.errors import ConfigError
     d = SplatLimits.from_env({})
     assert (d.max_points, d.max_ratio, d.max_text_bytes, d.max_output_bytes) == (10_000_000, 250.0, 256 << 20, 512 << 20)
     assert d.max_payload_bytes == 512 << 20 and SplatLimits.from_env({"X3D_MCP_SPLAT_MAX_RATIO": "0"}).max_ratio is None
@@ -480,10 +480,10 @@ def test_without_numpy_the_tools_say_how_to_install_it_and_the_server_skips_them
         "import asyncio, json, sys\n"
         "sys.modules['numpy'] = None\n"
         "sys.path.insert(0, sys.argv[1])\n"
-        "import server\n"
-        "from tools import splats\n"
+        "from x3d_mcp import server\n"
+        "from x3d_mcp.tools import splats\n"
         "names = sorted(t.name for t in asyncio.run(server.mcp.list_tools()) if t.name.startswith('splat'))\n"
-        "from mcp_compat import FastMCP, call_tool\n"
+        "from x3d_mcp.mcp_compat import FastMCP, call_tool\n"
         "m = FastMCP('x'); splats.register(m)\n"
         "res = asyncio.run(call_tool(m, 'splat_inspect', {'path': sys.argv[2]}))\n"
         "text = (res[0] if isinstance(res, tuple) else res)[0].text\n"
@@ -498,7 +498,7 @@ def test_without_numpy_the_tools_say_how_to_install_it_and_the_server_skips_them
 PROBE = (
     "import asyncio, json, sys\n"
     "sys.path.insert(0, sys.argv[1])\n"
-    "import server\n"
+    "from x3d_mcp import server\n"
     "print(json.dumps({'tools': sorted(t.name for t in asyncio.run(server.mcp.list_tools()) if t.name.startswith('splat')), "
     "'instructions': 'GAUSSIAN SPLATS' in server.INSTRUCTIONS}))\n"
 )
@@ -560,8 +560,8 @@ def test_real_pantheon_envelope_validates_in_full(mcp):
 @needs_real
 def test_real_pantheon_text_survives_the_round_trip_to_spz_integers():
     """Lattice digits recover the SPZ integers: positions, alphas, colours and scales exactly, rotation words nearly."""
-    from transfer import spz
-    from transfer.inspect_splats import cloud_from_x3d
+    from x3d_mcp.transfer import spz
+    from x3d_mcp.transfer.inspect_splats import cloud_from_x3d
     data = real("pantheon.spz")
     packed = spz.unpack(data)
     files, man = chunk.build_envelope(spz.decode(packed), name="p", target=50000)

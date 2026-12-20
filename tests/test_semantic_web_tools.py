@@ -15,16 +15,16 @@ from types import SimpleNamespace
 
 import pytest
 import rdflib
-from mcp_compat import FastMCP, call_tool
+from x3d_mcp.mcp_compat import FastMCP, call_tool
 from rdflib.compare import isomorphic
 
-from tools import semantic_web as sw_tools
-from x3d_utils import semantic_web as sw
-from x3d_utils.ontology import (
+from x3d_mcp.tools import semantic_web as sw_tools
+from x3d_mcp.x3d_utils import semantic_web as sw
+from x3d_mcp.x3d_utils.ontology import (
     ONTOLOGY_41_PATH, ONTOLOGY_PATH, get_ontology, ontology_sha256, ontology_version_for,
 )
-from x3d_utils.ontology_guard import QueryRefused
-from x3d_utils.scene_rdf import UNNAMED_BASE, scene_to_rdf
+from x3d_mcp.x3d_utils.ontology_guard import QueryRefused
+from x3d_mcp.x3d_utils.scene_rdf import UNNAMED_BASE, scene_to_rdf
 
 FIX = Path(__file__).resolve().parent / "fixtures" / "scene_rdf"
 CONSORTIUM = ["Altar", "HelloWorld", "HelloX3dAuthorsAnimationChain", "MaterialModulator",
@@ -462,7 +462,7 @@ def test_instrument_commit_pin(monkeypatch):
 # prompt and INSTRUCTIONS -------------------------------------------------------------------------
 
 def test_server_registers_tools_and_steers_to_them():
-    import server
+    from x3d_mcp import server
     names = {t.name for t in asyncio.run(server.mcp.list_tools())}
     tools = ["scene_to_rdf", "sparql_scene", "shacl_validate", "rdf_infer", "ontology_vs_gate"]
     assert set(tools) <= names
@@ -478,7 +478,7 @@ def test_server_registers_tools_and_steers_to_them():
 
 def test_semantic_audit_queries_run():
     """The example queries the prompt gives the model parse and run on a real scene."""
-    from tools.prompts import register
+    from x3d_mcp.tools.prompts import register
     m = FastMCP("p")
     register(m)
     body = m._prompt_manager._prompts["semantic_audit"].fn()
@@ -614,7 +614,7 @@ def _doubling(n: int) -> str:
 
 @pytest.mark.skipif(not os.path.exists("/proc/self/statm"), reason="the memory cap needs /proc and RLIMIT_AS")
 def test_a_query_that_builds_a_huge_string_is_stopped_by_the_memory_cap(monkeypatch):
-    from x3d_utils.ontology_guard import QueryMemory, QueryTimeout
+    from x3d_mcp.x3d_utils.ontology_guard import QueryMemory, QueryTimeout
     monkeypatch.setenv("X3D_MCP_SPARQL_MAX_MEMORY_MB", "256")
     sg = sw.convert(read("HelloWorld"))
     small = sw.sparql(sg, _doubling(10), include_ontology=False)          # 16 KiB: well inside the cap

@@ -1,12 +1,7 @@
 """Tests for the scene state manager."""
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-
 import pytest
-from x3d_utils.scene import SceneManager, SceneError
+from x3d_mcp.x3d_utils.scene import SceneManager, SceneError
 
 
 @pytest.fixture
@@ -205,7 +200,7 @@ def test_complete_scene(sm):
 
 def test_containerfield_override_nondefault_placement():
     """Granular mode can place a node in a non-default field (the x3d.py gap)."""
-    from validation.semantic import validate_semantic
+    from x3d_mcp.validation.semantic import validate_semantic
     s = SceneManager()
     ap = s.create_node("Appearance")
     pm = s.create_node("PhysicalMaterial")
@@ -248,7 +243,7 @@ def _jointed_scene() -> SceneManager:
 
 def test_to_xml_defs_bodies_before_joints():
     """x3d.py writes joints before bodies; to_xml must put each DEF first (X-05)."""
-    from validation.semantic import semantic_diagnostics
+    from x3d_mcp.validation.semantic import semantic_diagnostics
     xml = _jointed_scene().to_xml()
     assert xml.index("DEF=\"B1\"") < xml.index("USE=\"B1\"")
     assert xml.index("DEF=\"B2\"") < xml.index("USE=\"B2\"")
@@ -300,3 +295,107 @@ def test_set_field_still_sets_input_output_fields(sm):
     node_id = sm.create_node("SliderJoint")
     sm.set_field(node_id, "minSeparation", 0.5)
     assert sm._nodes[node_id].minSeparation == 0.5
+
+
+# --- Issue #37 #6: serialization must reflect the current tree -------------
+
+def test_removed_child_not_serialized_after_earlier_serialize(sm):
+    t = sm.create_node("Transform")
+    s = sm.create_node("Shape")
+    sm.add_child(t, s)
+    assert "<Shape" in sm.to_xml()
+    sm.remove_node(s)
+    assert "<Shape" not in sm.to_xml()
+
+
+def test_reparented_child_leaves_old_parent(sm):
+    a = sm.create_node("Transform")
+    sm.def_node(a, "A")
+    b = sm.create_node("Transform")
+    sm.def_node(b, "B")
+    s = sm.create_node("Shape")
+    sm.add_child(a, s)
+    sm.to_xml()
+    sm.add_child(b, s)
+    xml = sm.to_xml()
+    assert xml.count("<Shape") == 1
+
+
+def test_removed_sfnode_child_not_serialized(sm):
+    shape = sm.create_node("Shape")
+    box = sm.create_node("Box")
+    sm.add_child(shape, box)
+    assert "<Box" in sm.to_xml()
+    sm.remove_node(box)
+    assert "<Box" not in sm.to_xml()
+
+
+def test_references_follow_def_and_disappear_with_subtree(sm):
+    group = sm.create_node("Group")
+    target = sm.create_node("Transform")
+    sm.add_child(group, target)
+    sm.def_node(target, "Old")
+    clock = sm.create_node("PositionInterpolator")
+    sm.def_node(clock, "Track")
+    sm.add_route(clock, "value_changed", target, "translation")
+    sm.use_node("Old")
+    sm.def_node(target, "New")
+    xml = sm.to_xml()
+    assert "USE='New'" in xml and "toNode='New'" in xml and "Old" not in xml
+    sm.set_field(clock, "DEF", "Path")
+    assert "fromNode='Path'" in sm.to_xml()
+    sm.remove_node(group)
+    assert "ROUTE" not in sm.to_xml() and "USE=" not in sm.to_xml()
+    assert list(sm._nodes) == [clock]
+
+
+def test_create_def_and_delete_source(sm):
+    a = sm.create_node("TimeSensor", DEF="Clock")
+    b = sm.create_node("PositionInterpolator", DEF="Move")
+    sm.add_route(a, "fraction_changed", b, "set_fraction")
+    sm.remove_node(a)
+    assert "ROUTE" not in sm.to_xml()
+
+
+def test_no_cycles_or_lost_children(sm):
+    a, b = sm.create_node("Group"), sm.create_node("Group")
+    sm.add_child(a, b)
+    before = sm.to_xml()
+    for parent in (a, b):
+        with pytest.raises(SceneError, match="cycle"):
+            sm.add_child(parent, a)
+    assert before == sm.to_xml()
+
+
+def test_invalid_container_is_atomic(sm):
+    shape, box = sm.create_node("Shape"), sm.create_node("Box")
+    sm.add_child(shape, box)
+    other = sm.create_node("Shape")
+    before = sm.to_xml()
+    with pytest.raises(SceneError):
+        sm.add_child(other, box, "appearance")
+    assert before == sm.to_xml()
+    with pytest.raises(SceneError):
+        sm.add_child(shape, sm.create_node("Sphere"))
+    with pytest.raises(SceneError):
+        sm.add_child(shape, sm.create_node("Material"))
+
+
+def test_reparent_forgets_previous_container(sm):
+    pm, ap = sm.create_node("PhysicalMaterial"), sm.create_node("Appearance")
+    tex = sm.create_node("ImageTexture")
+    sm.add_child(pm, tex, "normalTexture")
+    assert "normalTexture" in sm.to_xml()
+    sm.add_child(ap, tex)
+    assert "normalTexture" not in sm.to_xml()
+    assert "ImageTexture" in sm.to_xml()
+
+
+def test_secondary_inheritance_and_use_cycle(sm):
+    group = sm.create_node("Group", DEF="Parent")
+    data = sm.create_node("MetadataString", name="label")
+    sm.add_child(group, data, "metadata")
+    assert "MetadataString" in sm.to_xml()
+    ref = sm.use_node("Parent")
+    with pytest.raises(SceneError, match="cycle"):
+        sm.add_child(group, ref)

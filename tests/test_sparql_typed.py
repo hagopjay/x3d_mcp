@@ -6,11 +6,11 @@ import sys
 from pathlib import Path
 
 import pytest
-from mcp_compat import FastMCP, call_tool
+from x3d_mcp.mcp_compat import FastMCP, call_tool
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from tools import semantic_web as sw_tools
+from x3d_mcp.tools import semantic_web as sw_tools
 
 SCENE = ("<X3D profile='Interchange' version='4.0'><Scene>\n"
          "<Shape DEF='Pearl'><Appearance><Material DEF='Nacre' diffuseColor='1 1 1'/></Appearance><Sphere/></Shape>\n"

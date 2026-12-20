@@ -50,7 +50,7 @@ def test_every_new_check_is_claimed():
     import inspect
     import re
 
-    from validation import simready_checks, usd_checks
+    from x3d_mcp.validation import simready_checks, usd_checks
     claimed = {up.F[fx][1] for _, fx, _ in up.MAP.values() if fx}
     for fn in (usd_checks.USD_SCENE_CHECKS + usd_checks.USD_FILE_CHECKS
                + simready_checks.SIMREADY_SCENE_CHECKS + simready_checks.SIMREADY_FILE_CHECKS):

@@ -1,12 +1,9 @@
 """Tests for augmentation pipeline (Issue #3)."""
 
 import json
-import sys
 import random
 import tempfile
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from dataset.schema import TrainingExample
 from dataset.augment import (
@@ -15,7 +12,6 @@ from dataset.augment import (
     augment_file,
     mutate_x3d_colors,
     mutate_x3d_transforms,
-    estimate_tokens,
 )
 from dataset.filter import filter_file
 

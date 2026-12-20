@@ -22,10 +22,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import brotli
 import zstandard
 
-from transfer import blobs
-from transfer.blobs import BlobConfig, BlobStore, normalize_blob_id, resolve_text
-from transfer.capped import Capped, available_codecs, decode_all
-from transfer.errors import (
+from x3d_mcp.transfer import blobs
+from x3d_mcp.transfer.blobs import BlobConfig, BlobStore, normalize_blob_id, resolve_text
+from x3d_mcp.transfer.capped import Capped, available_codecs, decode_all
+from x3d_mcp.transfer.errors import (
     BlobCorrupt, BlobError, BlobIdError, BlobMismatch, BlobNotFound, BlobTooLarge, BlobUnavailable,
     ConfigError, StoreFull, StoreUnavailable, TooManyUploads, UnsupportedEncoding,
 )
@@ -183,7 +183,7 @@ def test_incompressible_data_is_stored_as_is():
 
 
 def test_without_zstandard_falls_back_to_gzip_and_refuses_zstd(monkeypatch):
-    from transfer import capped
+    from x3d_mcp.transfer import capped
     monkeypatch.setattr(capped, "_zstd_mod", None)
     monkeypatch.setattr(capped, "_zstd_checked", True)
     assert "zstd" not in available_codecs()
@@ -699,7 +699,7 @@ def test_resolve_text_path_rules_are_unchanged(tmp_path, monkeypatch):
 
 
 def test_load_x3d_source_accepts_a_blob_id_and_keeps_its_old_behaviour():
-    from x3d_utils.source import load_x3d_source
+    from x3d_mcp.x3d_utils.source import load_x3d_source
     meta = blobs.get_store().put(b"<X3D>b</X3D>")
     assert load_x3d_source(blob_id=meta["blob_id"]) == "<X3D>b</X3D>"
     assert load_x3d_source(content="<X3D/>") == "<X3D/>"
@@ -713,12 +713,12 @@ def test_load_x3d_source_accepts_a_blob_id_and_keeps_its_old_behaviour():
 def test_in_process_validation_signatures_are_unchanged():
     """playground/report.py calls these directly with the scene string. They may only
     gain optional, appended parameters; today none has gained any."""
-    from validation import autofix, repair, semantic, validate
+    from x3d_mcp.validation import autofix, repair, semantic, validate
     expected = {
         (validate, "validate_xml"): "(xml_string: str, version: str | None = None) -> dict",
-        (validate, "validate_json"): "(json_string: str) -> dict",
+        (validate, "validate_json"): "(json_string: str, *, strict: bool = False) -> dict",
         (validate, "validate_scene"): "(scene_manager) -> dict",
-        (semantic, "semantic_diagnostics"): "(xml_string: str) -> list[validation.semantic.Diagnostic]",
+        (semantic, "semantic_diagnostics"): "(xml_string: str) -> list[x3d_mcp.validation.semantic.Diagnostic]",
         (semantic, "validate_semantic"): "(xml_string: str) -> str",
         (repair, "repair_x3d"): "(xml_string: str) -> dict",
         (autofix, "autofix_containerfields"): "(xml_string: str) -> dict",
@@ -860,7 +860,7 @@ def test_a_second_process_on_the_same_spill_directory_is_refused(tmp_path):
     a = BlobStore(cfg(mem_bytes=1000, quota_bytes=20_000_000, spill_dir=str(d)))
     m = a.put(os.urandom(50_000))
     code = ("import sys\nsys.path.insert(0, sys.argv[1])\n"
-            "from transfer.blobs import BlobConfig, BlobStore\nfrom transfer.errors import ConfigError\n"
+            "from x3d_mcp.transfer.blobs import BlobConfig, BlobStore\nfrom x3d_mcp.transfer.errors import ConfigError\n"
             "try:\n    BlobStore(BlobConfig(spill_dir=sys.argv[2]))\nexcept ConfigError as e:\n"
             "    print('refused:', e)\n")
     src = str(Path(__file__).resolve().parent.parent / "src")

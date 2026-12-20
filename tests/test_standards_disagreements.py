@@ -11,8 +11,8 @@ import pytest
 
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from validation.semantic import semantic_diagnostics  # noqa: E402
-from validation.validate import validate_xml  # noqa: E402
+from x3d_mcp.validation.semantic import semantic_diagnostics  # noqa: E402
+from x3d_mcp.validation.validate import validate_xml  # noqa: E402
 
 ROOT = Path(__file__).parent / "fixtures" / "standards-disagreements"
 CASES = [(d, name, want) for d in sorted(ROOT.iterdir()) if (d / "expected.json").is_file()

@@ -4,7 +4,7 @@ Written with the checks from the nine misses of the blind behaviour test in x3d.
 flywheel/sprint-20261126/fault-court-2, so these are regression tests, not a held-out score."""
 from lxml import etree
 
-from validation.inert_checks import *  # noqa: F401,F403
+from x3d_mcp.validation.inert_checks import *  # noqa: F401,F403
 
 def S(body):
     return etree.fromstring(f"<X3D><Scene>{body}</Scene></X3D>").find("Scene")

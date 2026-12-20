@@ -17,18 +17,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 import zstandard
 from lxml import etree
-from mcp_compat import FastMCP, call_tool, input_schema, output_schema
+from x3d_mcp.mcp_compat import FastMCP, call_tool, input_schema, output_schema
 
-from tools import convert, scene_ops, validate_tool
-from tools import transfer as blob_tools
-from transfer import blobs, outputs, tooling
-from transfer.auth import bearer_ok, request_of, tool_gate
-from transfer.blobs import BlobConfig
-from transfer.errors import StoreFull
-from validation.autofix import autofix_containerfields
-from validation.repair import repair_x3d
-from validation.semantic import validate_semantic as semantic_report
-from validation.validate import validate_json, validate_xml
+from x3d_mcp.tools import convert, scene_ops, validate_tool
+from x3d_mcp.tools import transfer as blob_tools
+from x3d_mcp.transfer import blobs, outputs, tooling
+from x3d_mcp.transfer.auth import bearer_ok, request_of, tool_gate
+from x3d_mcp.transfer.blobs import BlobConfig
+from x3d_mcp.transfer.errors import StoreFull
+from x3d_mcp.validation.autofix import autofix_containerfields
+from x3d_mcp.validation.repair import repair_x3d
+from x3d_mcp.validation.semantic import validate_semantic as semantic_report
+from x3d_mcp.validation.validate import validate_json, validate_xml
 
 TOKEN = "t" * 8 + "k" * 40
 
@@ -538,7 +538,7 @@ def test_blob_read_page_limits(mcp):
 
 
 def test_utf8_cut_helper():
-    from tools.transfer import _utf8_cut
+    from x3d_mcp.tools.transfer import _utf8_cut
     e = "é".encode()                                   # c3 a9
     assert _utf8_cut(b"ab" + e[:1], False) == 2         # lead byte without its continuation
     assert _utf8_cut(b"ab" + e, False) == 4             # complete character kept
@@ -688,7 +688,8 @@ def test_tool_signatures_only_gained_optional_appended_parameters():
     for tool, (old_params, old_required) in before.items():
         names = list(props[tool]["properties"])
         assert names[:len(old_params)] == old_params, tool
-        assert names[len(old_params):] == ["blob_id", "return_mode"], tool
+        extra = ["strict_json"] if tool == "validate_x3d" else []      # added upstream; optional, appended last
+        assert names[len(old_params):] == ["blob_id", "return_mode"] + extra, tool
         assert props[tool].get("required", []) == old_required, tool       # nothing became required
         assert props[tool]["properties"]["blob_id"]["default"] == ""
         assert props[tool]["properties"]["return_mode"]["default"] == "full"
@@ -1040,6 +1041,6 @@ def test_tools_without_a_blob_id_are_not_counted_and_their_schemas_are_untouched
     run(mcp, "validate_semantic", content=SAMPLE)
     assert tooling._DOC_BYTES == 0
     schemas = {t.name: list(input_schema(t)["properties"]) for t in asyncio.run(mcp.list_tools())}
-    assert schemas["validate_x3d"] == ["content", "encoding", "path", "blob_id", "return_mode"]
+    assert schemas["validate_x3d"] == ["content", "encoding", "path", "blob_id", "return_mode", "strict_json"]
     assert schemas["modify_x3d_node"] == ["content", "def_name", "field_changes", "blob_id", "return_mode"]
     assert schemas["convert_x3d"] == ["content", "from_encoding", "to_encoding", "blob_id", "return_mode"]

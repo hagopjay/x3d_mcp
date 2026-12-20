@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-MODULE = Path(__file__).resolve().parents[1] / "src" / "x3d_utils" / "scene_brief.py"
+MODULE = Path(__file__).resolve().parents[1] / "src" / "x3d_mcp" / "x3d_utils" / "scene_brief.py"
 spec = importlib.util.spec_from_file_location("scene_brief_standalone_test", MODULE)
 sb = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(sb)

@@ -7,30 +7,34 @@
 #
 # Local quickstart:
 #   docker build -t x3d-mcp .
-#   docker run -p 8000:8000 x3d-mcp
+#   docker run --rm -p 127.0.0.1:8000:8000 x3d-mcp
 #   # then point an MCP client at http://localhost:8000/mcp
 #
 # The CI / pytest image lives in Dockerfile.test.
 
+FROM python:3.12-slim AS build
+WORKDIR /build
+COPY pyproject.toml PYPI.md LICENSE ./
+COPY src/ ./src/
+RUN python -m pip wheel --no-cache-dir --no-deps --wheel-dir /wheel .
+
 FROM python:3.12-slim
+ARG VERSION
+ARG REVISION
+LABEL org.opencontainers.image.source="https://github.com/Web3DConsortium/x3d_mcp" \
+      org.opencontainers.image.description="X3D authoring and validation over MCP" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.revision="${REVISION}"
 
 WORKDIR /app
+COPY --from=build /wheel/ /wheel/
+# [blob] adds the brotli and zstd codecs for the blob store (docs/transfer-layer.md); [splat] adds
+# numpy for the splat tools (docs/splats.md). Runtime dependencies only (no [dev] / pytest).
+RUN python -m pip install --no-cache-dir "$(ls /wheel/*.whl)[blob,splat]" && rm -r /wheel
+COPY LICENSE ./
 
-# Copy only what the runtime needs. Tests, datasets, and examples are
-# excluded to keep the image lean; see Dockerfile.test for the CI image.
-COPY pyproject.toml ./
-COPY src/ ./src/
-
-# Install runtime dependencies only (no [dev] / pytest). [blob] adds the brotli and
-# zstd codecs for the blob store (docs/transfer-layer.md); [splat] adds numpy for the
-# splat tools (docs/splats.md).
-RUN pip install --no-cache-dir ".[blob,splat]"
-
-ENV PYTHONPATH=/app/src:/app
-ENV PYTHONUNBUFFERED=1
-ENV MCP_TRANSPORT=streamable-http
-ENV PORT=8000
-
+ENV PYTHONUNBUFFERED=1 MCP_TRANSPORT=streamable-http PORT=8000
+USER 10001:10001
 EXPOSE 8000
 
-CMD ["python", "src/server.py"]
+CMD ["x3d-mcp"]

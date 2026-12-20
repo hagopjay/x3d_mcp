@@ -12,15 +12,15 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from lxml import etree
-from mcp_compat import FastMCP, call_tool
+from x3d_mcp.mcp_compat import FastMCP, call_tool
 
-import tools.convert as convert_mod
-from tools import transfer as blob_tools
-from tools import validate_tool
-from tools.convert import register
-from transfer import blobs
-from validation.semantic import semantic_diagnostics
-from validation.validate import validate_xml
+import x3d_mcp.tools.convert as convert_mod
+from x3d_mcp.tools import transfer as blob_tools
+from x3d_mcp.tools import validate_tool
+from x3d_mcp.tools.convert import register
+from x3d_mcp.transfer import blobs
+from x3d_mcp.validation.semantic import semantic_diagnostics
+from x3d_mcp.validation.validate import validate_xml
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "json"
 SCENES = sorted(p.stem for p in FIXTURES.glob("*.x3dj"))

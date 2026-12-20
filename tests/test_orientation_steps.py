@@ -2,7 +2,7 @@
 
 Found by the self-coding wild set (x3d.loom selfcode/wild): a turntable with keys 0, pi, 2 pi rocks, a writer that
 rounded 3.14159265 to 3.141593 turned a half turn the other way, and a "spin" with keys 0 and 6.28319 does not move."""
-from validation.semantic import semantic_diagnostics
+from x3d_mcp.validation.semantic import semantic_diagnostics
 
 HEAD = "<X3D profile='Interchange' version='4.0'><Scene>"
 NAMES = ("orientation-half-turn-step", "orientation-step-long-way", "orientation-never-turns")

@@ -274,8 +274,8 @@ BEYOND = {
 def findings(text: str, folder=None):
     """(parse_ok, xsd error count, [(level, check)])."""
     from lxml import etree
-    from validation.validate import validate_xml
-    from validation import semantic
+    from x3d_mcp.validation.validate import validate_xml
+    from x3d_mcp.validation import semantic
     try:
         etree.fromstring(text.encode())
     except etree.XMLSyntaxError:

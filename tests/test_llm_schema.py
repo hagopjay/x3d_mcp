@@ -7,12 +7,12 @@ from pathlib import Path
 
 import pytest
 from jsonschema import Draft202012Validator
-from mcp_compat import FastMCP, call_tool
+from x3d_mcp.mcp_compat import FastMCP, call_tool
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from validation.llm_schema import PRESETS, node_def_names, restricted_schema, schema_report
-from validation.validate import load_json_schema, validate_json
+from x3d_mcp.validation.llm_schema import PRESETS, node_def_names, restricted_schema, schema_report
+from x3d_mcp.validation.validate import load_json_schema, validate_json
 
 
 def _doc(*children):
@@ -75,7 +75,7 @@ def test_presets_name_real_nodes():
 
 
 def test_the_tool_returns_the_schema_and_refuses_an_unbounded_request():
-    from tools import validate_tool
+    from x3d_mcp.tools import validate_tool
     mcp = FastMCP("t")
     validate_tool.register(mcp)
 

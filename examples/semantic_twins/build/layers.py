@@ -3,7 +3,7 @@ and every check on clean+fault. Writes data/layers.json."""
 import json, sys
 from pathlib import Path
 import rdflib
-from x3d_utils import semantic_web as sw
+from x3d_mcp.x3d_utils import semantic_web as sw
 ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT / "build"))
 import cases as D
 def rows(g, q):

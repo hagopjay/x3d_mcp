@@ -1,6 +1,6 @@
 """The file-stateable misses of blind court 4 (validation/court4_checks.py): each mistake, its corrected twin, and
 the neighbours the check must leave alone. Court 4 is a seen set; these are a fix confirmation on it."""
-from validation.semantic import semantic_diagnostics
+from x3d_mcp.validation.semantic import semantic_diagnostics
 
 NAMES = ("drag-hit-point-as-position", "action-key-code", "follower-jumps", "bind-on-release", "use-with-fields",
          "set-entry-as-metadata")

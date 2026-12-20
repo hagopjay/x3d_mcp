@@ -9,8 +9,8 @@ from lxml import etree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from validation import oversize
-from validation.validate import validate_xml
+from x3d_mcp.validation import oversize
+from x3d_mcp.validation.validate import validate_xml
 
 SPLAT = dict(positions="1.000000 2.000000 3.000000", scales="0.010000 0.010000 0.010000",
              orientations="0.000000 0.000000 0.000000 1.000000", opacities="0.500000",
@@ -248,7 +248,7 @@ def test_without_numpy_the_counts_are_still_checked_and_the_values_are_flagged_u
     doc = tmp_path / "big.x3d"
     doc.write_text(with_bad_token(splat_doc(90_000, wrong_count="scales")))
     code = ("import sys, json; sys.modules['numpy'] = None; sys.path.insert(0, %r)\n"
-            "from validation.validate import validate_xml\n"
+            "from x3d_mcp.validation.validate import validate_xml\n"
             "r = validate_xml(open(%r).read())\n"
             "t = r['oversize']['tags'][0]['array_check']\n"
             "print(json.dumps({'verdict': r['verdict'], 'errors': t['errors'], 'warnings': t['warnings']}))\n") % (src, str(doc))
@@ -313,7 +313,7 @@ def test_oversize_tag_made_of_many_mid_sized_attributes_does_not_recurse(monkeyp
 
 def test_reentry_flag_is_cleared_after_every_call(big, monkeypatch):
     monkeypatch.delenv("X3D_MCP_XML_HUGE", raising=False)
-    from validation import validate as v
+    from x3d_mcp.validation import validate as v
     validate_xml(big)
     assert getattr(v._reentry, "active", False) is False
     validate_xml(big)                                   # a second call still runs the structure check
@@ -330,7 +330,7 @@ def test_array_value_check_is_skipped_above_the_byte_cap(big, monkeypatch):
 
 
 def test_count_numbers_matches_a_split_and_builds_no_list():
-    from validation.splat_arrays import count_numbers
+    from x3d_mcp.validation.splat_arrays import count_numbers
     for text in ("", "  ", "1", "1 2 3", "1,2 ,3,, 4\n5\t6", ",,,", " 1e-3,+2.5 "):
         assert count_numbers(text) == len([t for t in text.replace(",", " ").split() if t]), text
 

@@ -115,7 +115,7 @@ def _profile_drift(root, rng):
     """Lower the profile to Interchange and drop the component statements, as a
     model does when it copies a static scene's header. Applies only when some
     node then falls outside the profile; X_ITE refuses such a scene."""
-    from validation.profile import check_profile
+    from x3d_mcp.validation.profile import check_profile
     if root.get("profile") == "Interchange" and not _all(root, "component"):
         raise NotApplicable("the scene already uses the Interchange profile")
     head = next((el for el in root if _tag(el) == "head"), None)

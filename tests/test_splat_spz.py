@@ -10,8 +10,8 @@ import pytest
 
 from . import splat_fixtures as spzfix
 from .splat_fixtures import make_cloud, needs_real, real
-from transfer import spz
-from transfer.cloud import SH_DIMS
+from x3d_mcp.transfer import spz
+from x3d_mcp.transfer.cloud import SH_DIMS
 
 
 def ang(a, b):

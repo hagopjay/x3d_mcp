@@ -6,8 +6,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-import mcp_compat  # noqa: E402
-from mcp_compat import FastMCP, call_tool, input_schema, output_schema, tool_content  # noqa: E402
+from x3d_mcp import mcp_compat  # noqa: E402
+from x3d_mcp.mcp_compat import FastMCP, call_tool, input_schema, output_schema, tool_content  # noqa: E402
 
 
 def test_major_matches_the_installed_sdk():

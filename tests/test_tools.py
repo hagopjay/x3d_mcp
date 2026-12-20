@@ -1,16 +1,10 @@
 """Integration tests for MCP tools."""
 
-import sys
-import json
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-
-from validation.validate import validate_xml
+from x3d_mcp.validation.validate import validate_xml
 
 
 def test_workflow_create_scene():
-    from tools.workflow import _serialize
+    from x3d_mcp.tools.workflow import _serialize
     from x3d.x3d import X3D, Scene, head, meta, Shape, Box
 
     model = X3D(
@@ -75,7 +69,7 @@ def test_workflow_compose_scene():
 
 
 def test_granular_scene_building():
-    from x3d_utils.scene import SceneManager
+    from x3d_mcp.x3d_utils.scene import SceneManager
     sm = SceneManager()
 
     shape_id = sm.create_node("Shape")
@@ -95,12 +89,12 @@ def test_granular_scene_building():
 
 
 def test_granular_def_use():
-    from x3d_utils.scene import SceneManager
+    from x3d_mcp.x3d_utils.scene import SceneManager
     sm = SceneManager()
 
     shape_id = sm.create_node("Shape")
     sm.def_node(shape_id, "MyShape")
-    use_id = sm.use_node("MyShape")
+    sm.use_node("MyShape")
 
     xml = sm.to_xml()
     assert "DEF='MyShape'" in xml
@@ -108,7 +102,7 @@ def test_granular_def_use():
 
 
 def test_query_list_nodes():
-    from x3d_utils.x3duom import get_x3duom
+    from x3d_mcp.x3d_utils.x3duom import get_x3duom
     uom = get_x3duom()
     components = uom.get_components()
     geo3d = components.get("Geometry3D", [])
@@ -119,7 +113,7 @@ def test_query_list_nodes():
 
 
 def test_query_describe_node():
-    from x3d_utils.x3duom import get_x3duom
+    from x3d_mcp.x3d_utils.x3duom import get_x3duom
     uom = get_x3duom()
     nodes = uom.get_concrete_nodes()
     box = nodes["Box"]
@@ -128,14 +122,14 @@ def test_query_describe_node():
 
 
 def test_query_list_components():
-    from x3d_utils.x3duom import get_x3duom
+    from x3d_mcp.x3d_utils.x3duom import get_x3duom
     uom = get_x3duom()
     components = uom.get_components()
     assert len(components) == 37
 
 
 def test_query_list_profiles():
-    from x3d_utils.x3duom import get_x3duom
+    from x3d_mcp.x3d_utils.x3duom import get_x3duom
     uom = get_x3duom()
     profiles = uom.get_profiles()
     assert "Interchange" in profiles
@@ -143,7 +137,7 @@ def test_query_list_profiles():
 
 
 def test_convert_xml_to_json():
-    from tools.convert import _parse_xml_to_model
+    from x3d_mcp.x3d_utils.encoding import xml_to_json
     xml = """<?xml version="1.0" encoding="UTF-8"?>
 <X3D profile="Interchange" version="4.1">
   <Scene>
@@ -155,14 +149,13 @@ def test_convert_xml_to_json():
     </Shape>
   </Scene>
 </X3D>"""
-    model = _parse_xml_to_model(xml)
-    json_out = model.JSON()
+    json_out = xml_to_json(xml)
     assert "X3D" in json_out
     assert "Material" in json_out
 
 
 def test_convert_xml_to_vrml():
-    from tools.convert import _parse_xml_to_model
+    from x3d_mcp.tools.convert import _parse_xml_to_model
     xml = """<?xml version="1.0" encoding="UTF-8"?>
 <X3D profile="Interchange" version="4.1">
   <Scene>
@@ -198,7 +191,7 @@ _PHYSICS_XML = """<?xml version="1.0" encoding="UTF-8"?>
 
 def test_convert_physics_scene_keeps_container_fields():
     """MFNode fields take lists and body1/body2 honor containerField (X-06)."""
-    from tools.convert import _parse_xml_to_model
+    from x3d_mcp.tools.convert import _parse_xml_to_model
     xml = _parse_xml_to_model(_PHYSICS_XML).XML()
     assert xml.count("<RigidBody DEF=") == 2
     assert "<RigidBody USE='B1' containerField='body1'/>" in xml
@@ -207,7 +200,7 @@ def test_convert_physics_scene_keeps_container_fields():
 
 
 def test_convert_physics_scene_to_json_and_vrml():
-    from tools.convert import _parse_xml_to_model
+    from x3d_mcp.tools.convert import _parse_xml_to_model
     model = _parse_xml_to_model(_PHYSICS_XML)
     assert "RigidBodyCollection" in model.JSON()
     assert "RigidBodyCollection" in model.VRML()
@@ -215,9 +208,9 @@ def test_convert_physics_scene_to_json_and_vrml():
 
 def test_convert_xml_to_xml_orders_defs_before_uses():
     import asyncio
-    from mcp_compat import FastMCP, call_tool
-    from tools.convert import register
-    from validation.semantic import semantic_diagnostics
+    from x3d_mcp.mcp_compat import FastMCP, call_tool
+    from x3d_mcp.tools.convert import register
+    from x3d_mcp.validation.semantic import semantic_diagnostics
     mcp = FastMCP("t")
     register(mcp)
     out = asyncio.run(call_tool(mcp, 
@@ -231,8 +224,8 @@ def test_set_field_tool_accepts_json_bool():
     """A JSON false must arrive as a bool, not an int pydantic then rejects (X-08)."""
     import asyncio
     import re
-    from mcp_compat import FastMCP, call_tool
-    from tools.granular import register, _scene
+    from x3d_mcp.mcp_compat import FastMCP, call_tool
+    from x3d_mcp.tools.granular import register, _scene
     mcp = FastMCP("t")
     register(mcp)
 

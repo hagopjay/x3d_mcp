@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from x3d_utils.ontology import X3DOntology, EXTENSIONS_ENV
+from x3d_mcp.x3d_utils.ontology import X3DOntology, EXTENSIONS_ENV
 
 FIXTURE = Path(__file__).parent / "fixtures" / "ontology_ext"
 

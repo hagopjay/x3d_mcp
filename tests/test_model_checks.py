@@ -5,8 +5,8 @@ that the schema lets through (vectors, arrays, exclusive bounds, index sentinels
 mistake, its corrected twin, and the cases the checks must leave alone."""
 import math
 
-from validation.semantic import semantic_diagnostics
-from validation.validate import validate_xml
+from x3d_mcp.validation.semantic import semantic_diagnostics
+from x3d_mcp.validation.validate import validate_xml
 
 NAMES = ("field-out-of-range", "field-value-not-listed", "switched-off-for-good", "low-above-high",
          "background-angles-not-rising", "url-wrong-kind", "clock-stopped-in-past", "clock-paused-forever",
@@ -116,7 +116,7 @@ def test_every_listed_value_passes():
 
 
 def test_the_angle_tops_are_the_ones_the_model_states():
-    from validation.model_checks import _tables
+    from x3d_mcp.validation.model_checks import _tables
     assert math.isclose(_tables()[0]["Background"]["groundAngle"][2], math.pi / 2, abs_tol=1e-3)
 
 
