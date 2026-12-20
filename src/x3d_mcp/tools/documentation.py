@@ -4,13 +4,17 @@ import asyncio
 from urllib.parse import urlsplit
 
 from lxml import etree, html
-from x3d_mcp.mcp_compat import FastMCP
+from x3d_mcp.mcp_compat import FastMCP, ToolError
 from x3d_mcp.x3d_utils.source import _http_transport_active, load_x3d_source
 from x3d_mcp.x3d_utils.xslt import XsltError, transform_xml
 
 # Web3D X3dToXhtml.xslt at SVN revision 40576. See docs/model-documentation.md.
 STYLESHEET_ENV = "X3D_DOCUMENTATION_XSLT"
 STYLESHEET_SHA256 = "089fdf18828eff0e7ebdfe6f2441fcd058e394fb2dae5dde5bb230b846f170d8"
+
+
+class DocumentationRefused(XsltError, ToolError):
+    """An XsltError whose message the client sees on mcp 2.x too (2.x hides other exceptions' text)."""
 
 
 def _single_document(stylesheet: bytes) -> bytes:
@@ -94,4 +98,9 @@ def register(mcp: FastMCP):
         scenes. Save the returned HTML as a UTF-8 .html file. Local stdio only.
         Requires the xslt extra and a pinned X3D_DOCUMENTATION_XSLT stylesheet.
         """
-        return await asyncio.to_thread(_document, content, path)
+        try:
+            return await asyncio.to_thread(_document, content, path)
+        except XsltError as exc:
+            if isinstance(exc, ToolError):
+                raise
+            raise DocumentationRefused(str(exc)) from exc

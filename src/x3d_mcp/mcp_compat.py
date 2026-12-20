@@ -19,11 +19,13 @@ from typing import Any
 
 try:  # mcp >= 2
     from mcp.server.mcpserver import Context, Image
+    from mcp.server.mcpserver.exceptions import ToolError  # noqa: F401
     from mcp.server.mcpserver import MCPServer as _Server
 
     MCP_MAJOR = 2
 except ImportError:  # mcp 1.x
     from mcp.server.fastmcp import Context, FastMCP, Image  # noqa: F401
+    from mcp.server.fastmcp.exceptions import ToolError  # noqa: F401
 
     MCP_MAJOR = 1
 
