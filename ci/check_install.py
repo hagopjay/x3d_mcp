@@ -30,7 +30,7 @@ async def exercise(command, args):
 
         async def invoke(tool, **arguments):
             result = await client.call_tool(tool, arguments)
-            assert not result.isError, result
+            assert not (result.is_error if hasattr(result, "is_error") else result.isError), result
             return result.content[0].text
 
         for encoding in ("xml", "json"):
@@ -51,7 +51,7 @@ async def exercise(command, args):
         assert record["encodings"]["turtle"].endswith("/HelloWorld.ttl")
         for version in ("4.0", "4.1"):
             ontology = next(r for r in resources if str(r.uri) == f"x3d://ontology/{version}")
-            assert ontology.mimeType == "text/turtle"
+            assert (ontology.mime_type if hasattr(ontology, "mime_type") else ontology.mimeType) == "text/turtle"
             data = await client.read_resource(ontology.uri)
             assert f"X3dOntology{version}" in data.contents[0].text
             scene_query = await invoke(

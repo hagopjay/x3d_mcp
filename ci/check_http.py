@@ -6,18 +6,26 @@ import json
 import os
 
 from mcp import ClientSession
-from mcp.client.streamable_http import streamable_http_client
+from mcp.client import streamable_http as _http
+
+# 1.x: streamablehttp_client yields (read, write, get_session_id); 2.x: streamable_http_client yields (read, write)
+_open = getattr(_http, "streamablehttp_client", None) or _http.streamable_http_client
+
+
+def is_error(result):
+    """CallToolResult.isError on mcp 1.x, .is_error on 2.x."""
+    return result.is_error if hasattr(result, "is_error") else result.isError
 
 
 @asynccontextmanager
 async def session(url):
-    async with streamable_http_client(url) as (reader, writer, _):
-        async with ClientSession(reader, writer) as client:
+    async with _open(url) as streams:
+        async with ClientSession(streams[0], streams[1]) as client:
             await client.initialize()
 
             async def call(tool, *, expect_error=False, **arguments):
                 result = await client.call_tool(tool, arguments)
-                assert result.isError == expect_error, result
+                assert is_error(result) == expect_error, result
                 return result.content[0].text
 
             yield call
