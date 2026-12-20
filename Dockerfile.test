@@ -7,11 +7,12 @@ COPY src/ src/
 COPY tests/ tests/
 COPY dataset/ dataset/
 COPY evaluation/ evaluation/
+COPY playground/ playground/
 COPY ci/ ci/
 COPY examples/ examples/
 
 RUN pip install --no-cache-dir ".[dev]"
 
-ENV PYTHONPATH=/app/src:/app
+ENV PYTHONPATH=/app
 
 CMD ["python", "-m", "pytest", "tests/", "-v"]

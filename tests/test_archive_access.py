@@ -8,7 +8,10 @@ import json
 from urllib.parse import quote
 
 from x3d_mcp.mcp_compat import FastMCP
-from mcp.server.fastmcp.exceptions import ToolError
+try:
+    from mcp.server.fastmcp.exceptions import ToolError  # mcp 1.x
+except ImportError:
+    from mcp.server.mcpserver.exceptions import ToolError  # mcp 2.x
 from pydantic import AnyUrl
 import pytest
 

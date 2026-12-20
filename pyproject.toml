@@ -31,7 +31,7 @@ dependencies = [
     "lxml>=6.0",
     "xmlschema>=4.3",
     "jsonschema>=4.26",
-    "rdflib>=7.0",
+    "rdflib>=7.1.1",  # pyshacl 0.30 requires it
     # shacl_validate (SHACL Core + SPARQL constraints) and rdf_infer's rdfs / owl-rl profiles (owlrl,
     # a pyshacl dependency); docs/semantic-web-tools.md.
     "pyshacl>=0.30,<1",
@@ -48,6 +48,7 @@ x3d-mcp = "x3d_mcp.server:main"
 
 [project.optional-dependencies]
 dev = [
+    "httpx>=0.27",       # test_transfer_http, test_splat_http, playground tests
     "pytest>=8.0",
     "packaging>=24",     # ci/ dependency-constraint checks
     "brotli>=1.2.0",     # the transfer-layer tests exercise every upload codec (see [blob])
