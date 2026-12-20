@@ -111,7 +111,9 @@ def register(mcp: FastMCP):
     async def example_scene(scene_id: str) -> str:
         """Read scene metadata, provenance, checks and encoding links by URL-encoded ID."""
         index = await asyncio.to_thread(_index)
-        line = index.lines.get(unquote(scene_id))
+        # mcp 1.x hands over the id still percent-encoded; 2.x has already decoded it once, so an id that itself
+        # holds "%2F" must not be decoded a second time. Try the decoded form first, then the id as given.
+        line = index.lines.get(unquote(scene_id)) or index.lines.get(scene_id)
         if line is None:
             raise ValueError("Unknown scene ID. Use a URI returned by search_examples.")
         return line.decode("utf-8").strip()
