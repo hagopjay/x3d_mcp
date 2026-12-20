@@ -68,7 +68,7 @@ def main(repo: Path) -> None:
             f"SOURCE_COMMIT = {commit!r}",
             "VOCAB = " + json.dumps(vocab, ensure_ascii=True, separators=(",", ":"), sort_keys=True),
             ""]
-    dest = Path(__file__).resolve().parent.parent / "src" / "validation" / "simready_vocab.py"
+    dest = Path(__file__).resolve().parent.parent / "src" / "x3d_mcp" / "validation" / "simready_vocab.py"
     dest.write_text("\n".join(out), encoding="utf-8")
     print(dest, dest.stat().st_size, "bytes;", {k: len(v["names"]) for k, v in vocab.items()})
 

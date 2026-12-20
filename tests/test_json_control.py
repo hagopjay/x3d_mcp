@@ -16,14 +16,14 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from jsonschema import Draft202012Validator
-from mcp_compat import FastMCP, call_tool
+from x3d_mcp.mcp_compat import FastMCP, call_tool
 
-from tools.convert import _convert, _dropped_elements, _parse_xml_to_model, register
-from validation.defuse import reorder_defs_xml
-from validation.semantic import semantic_diagnostics
-from validation.validate import validate_json, validate_xml
-from x3d_utils.gen_schema import build_generation_schema
-from x3d_utils.json2xml import json_to_xml
+from x3d_mcp.tools.convert import _convert, _dropped_elements, _parse_xml_to_model, register
+from x3d_mcp.validation.defuse import reorder_defs_xml
+from x3d_mcp.validation.semantic import semantic_diagnostics
+from x3d_mcp.validation.validate import validate_json, validate_xml
+from x3d_mcp.x3d_utils.gen_schema import build_generation_schema
+from x3d_mcp.x3d_utils.json2xml import json_to_xml
 
 ROOT = os.environ.get("X3D_JSON_CONTROL_DIR", "")
 XML = sorted(Path(ROOT, "xml").glob("*.x3d")) if ROOT else []

@@ -3,7 +3,7 @@
 Written from the misses of the blind structure test in x3d.loom flywheel/sprint-20261126/fault-court-2b
 (creaseAngle 30, fieldOfView 45, rotation 90, one spine point, direction 0 0 0), so these are regression
 tests, not a held-out score."""
-from validation.semantic import semantic_diagnostics
+from x3d_mcp.validation.semantic import semantic_diagnostics
 
 HEAD = "<X3D profile='Interchange' version='4.0'><Scene>"
 TAIL = "</Scene></X3D>"

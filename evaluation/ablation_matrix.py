@@ -20,8 +20,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 import x3d.x3d as x3d_mod
 
-from validation.validate import validate_xml
-from validation.semantic import validate_semantic
+from x3d_mcp.validation.validate import validate_xml
+from x3d_mcp.validation.semantic import validate_semantic
 
 
 DOC = """<?xml version="1.0" encoding="UTF-8"?>
@@ -44,9 +44,12 @@ def level1(fn):
 def level2(tool: str, payload: dict) -> bool:
     """Call an MCP tool with a malformed payload; caught if the
     protocol layer rejects it before the tool function runs."""
-    from mcp.server.fastmcp import FastMCP
-    from mcp.server.fastmcp.exceptions import ToolError
-    from tools import workflow
+    from x3d_mcp.mcp_compat import FastMCP
+    try:
+        from mcp.server.fastmcp.exceptions import ToolError  # mcp 1.x
+    except ImportError:
+        from mcp.server.mcpserver.exceptions import ToolError  # mcp 2.x
+    from x3d_mcp.tools import workflow
 
     mcp = FastMCP("ablation")
     workflow.register(mcp)
@@ -69,8 +72,12 @@ def level3(xml: str) -> bool:
 
 
 def level4(xml: str) -> bool:
+    # A fault counts as caught only if the report carries an actual Errors or
+    # Warnings section. Substring-matching "error" was vacuously True for every
+    # row: the summary line "Found 0 error(s), ..." contains "error", and the
+    # fault template has no Viewpoint so no report is ever All-Clear.
     report = validate_semantic(xml)
-    return "error" in report.lower()
+    return ("## Errors" in report) or ("## Warnings" in report)
 
 
 CONSTRUCTION_FAULTS = [
@@ -115,6 +122,14 @@ XML_FAULTS = [
      "    <TimeSensor DEF='T'/>\n"
      "    <ROUTE fromNode='T' fromField='fraction_changed' "
      "toNode='Nowhere' toField='set_fraction'/>"),
+    ("malformed HTTPS address in a URL fallback list",
+     """    <Inline url='"https:/example.invalid/a.x3d" "https://example.invalid/b.x3d"'/>"""),
+    ("coordIndex out of range (index 3, 3 points)",
+     "    <Shape><IndexedFaceSet coordIndex='0 1 3 -1'>"
+     "<Coordinate point='0 0 0 1 0 0 0 1 0'/></IndexedFaceSet></Shape>"),
+    ("coordIndex degenerate face (2 distinct vertices)",
+     "    <Shape><IndexedFaceSet coordIndex='0 1 1 -1'>"
+     "<Coordinate point='0 0 0 1 0 0 0 1 0'/></IndexedFaceSet></Shape>"),
 ]
 
 

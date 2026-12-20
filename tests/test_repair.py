@@ -7,10 +7,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from lxml import etree
 
-from validation.repair import repair_x3d
-from validation.profile import check_profile
-from validation.validate import validate_xml
-from validation.semantic import validate_semantic
+from x3d_mcp.validation.repair import repair_x3d
+from x3d_mcp.validation.profile import check_profile
+from x3d_mcp.validation.validate import validate_xml
+from x3d_mcp.validation.semantic import validate_semantic
 
 
 def _doc(body: str, profile: str = "Interchange", version: str = "4.0",
@@ -116,7 +116,7 @@ def test_x3dpy_https_xsi_namespace_corrected():
     assert root.get("{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation") \
         == "https://www.web3d.org/specifications/x3d-4.0.xsd"
     # strict XSD (no XSI stripping) now accepts it
-    from validation.validate import _get_schema
+    from x3d_mcp.validation.validate import _get_schema
     assert _get_schema("4.0").validate(root)
 
 

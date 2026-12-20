@@ -11,10 +11,10 @@ from lxml import etree
 
 from . import splat_fixtures as spzfix
 from .splat_fixtures import make_cloud
-from transfer import chunk, spz
-from transfer.cloud import SplatError
-from transfer.inspect_splats import cloud_from_x3d
-from validation.splat_arrays import parse_numbers
+from x3d_mcp.transfer import chunk, spz
+from x3d_mcp.transfer.cloud import SplatError
+from x3d_mcp.transfer.inspect_splats import cloud_from_x3d
+from x3d_mcp.validation.splat_arrays import parse_numbers
 
 X3D = "{http://www.web3d.org/specifications/x3d-4.1.xsd}"
 
@@ -194,7 +194,7 @@ def test_effective_target_respects_the_start_tag_budget():
 def test_budget_is_enforced_in_bytes_not_just_counts():
     cloud = spz_cloud(3000, sh_degree=3)
     # a budget so small that a few hundred splats exceed it forces more chunks than the requested target implies
-    from transfer import x3dtext
+    from x3d_mcp.transfer import x3dtext
     specs = x3dtext.digit_specs("auto", cloud)
     per = x3dtext.max_splats_per_node(cloud, specs, budget=60_000)
     assert 0 < per < 3000
@@ -259,8 +259,8 @@ def test_single_chunk_case():
 
 
 def test_chunks_validate_against_the_x3d_xsd(env):
-    pytest.importorskip("validation.validate")
-    from validation.validate import validate_xml
+    pytest.importorskip("x3d_mcp.validation.validate")
+    from x3d_mcp.validation.validate import validate_xml
     _, files, man = env
     for path in ["scene.x3d"] + [c["file"] for c in man["chunks"]]:
         res = validate_xml(files[path].decode())

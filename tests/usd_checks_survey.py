@@ -15,8 +15,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from lxml import etree  # noqa: E402
 
-from validation import usd_checks  # noqa: E402
-from validation.semantic import _PARSER, _find_scene  # noqa: E402
+from x3d_mcp.validation import usd_checks  # noqa: E402
+from x3d_mcp.validation.semantic import _PARSER, _find_scene  # noqa: E402
 
 
 def main(argv):

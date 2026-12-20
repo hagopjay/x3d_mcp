@@ -5,13 +5,8 @@ https://github.com/niknarra/x3d-mcp/blob/main/tests/test_scene_manipulation.py
 (Nikhil Narra, Nicholas Polys -- Virginia Tech / Web3D Consortium).
 """
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-
-from tools.scene_ops import _modify_node, _remove_node, _move_node
-from validation.validate import validate_xml
+from x3d_mcp.tools.scene_ops import _modify_node, _remove_node, _move_node
+from x3d_mcp.validation.validate import validate_xml
 
 
 SAMPLE_SCENE = '''<?xml version="1.0" encoding="UTF-8"?>
@@ -188,3 +183,68 @@ def test_moved_scene_validates():
 def test_move_no_def():
     result = _move_node(SAMPLE_SCENE, "")
     assert "def_name is required" in result.lower()
+
+
+# --- Issue #37 #9: values must be written in X3D syntax --------------------
+
+_ONE_T = ('<X3D profile="Interchange" version="4.1"><Scene>'
+          '<Transform DEF="T"/></Scene></X3D>')
+
+
+def test_modify_writes_list_as_space_separated():
+    out = _modify_node(_ONE_T, "T", {"translation": [1, 2, 3]})
+    assert 'translation="1 2 3"' in out
+
+
+def test_modify_writes_booleans_lowercase():
+    out = _modify_node(_ONE_T, "T", {"visible": False, "bboxDisplay": True})
+    assert 'visible="false"' in out
+    assert 'bboxDisplay="true"' in out
+
+
+def test_modify_writes_nested_lists_as_comma_separated_tuples():
+    src = ('<X3D profile="Interchange" version="4.1"><Scene><Shape>'
+           '<Coordinate DEF="C"/></Shape></Scene></X3D>')
+    out = _modify_node(src, "C", {"point": [[0, 0, 0], [1, 0, 0]]})
+    assert 'point="0 0 0, 1 0 0"' in out
+
+
+def test_modify_writes_string_list_as_mfstring():
+    src = ('<X3D profile="Interchange" version="4.1"><Scene><Shape>'
+           '<Text DEF="Tx"/></Shape></Scene></X3D>')
+    out = _modify_node(src, "Tx", {"string": ["Hello", 'say "hi"']})
+    from lxml import etree
+    text = etree.fromstring(out.encode()).find(".//Text")
+    assert text.get("string") == '"Hello" "say \\"hi\\""'
+
+
+def test_modify_result_passes_xsd_validation():
+    out = _modify_node(_ONE_T, "T", {"translation": [1, 2, 3], "visible": False})
+    result = validate_xml(out)
+    assert result["valid"], result
+
+
+# --- Issue #37 #11: DEF names are data, not XPath -------------------------
+
+def test_modify_def_with_apostrophe():
+    src = ('<X3D profile="Interchange" version="4.1"><Scene>'
+           '<Transform DEF="Bob&apos;s"/></Scene></X3D>')
+    out = _modify_node(src, "Bob's", {"translation": "1 2 3"})
+    assert 'translation="1 2 3"' in out
+
+
+def test_modify_missing_def_with_apostrophe_reports_not_found():
+    out = _modify_node(_ONE_T, "it's", {"translation": "1 2 3"})
+    assert "No node with DEF=" in out
+
+
+def test_modify_rejects_unknown_and_non_attribute_fields():
+    for field in ("translatoin", "children", "addChildren"):
+        result = _modify_node(_ONE_T, "T", {field: "bad"})
+        assert field in result and "<X3D" not in result
+
+
+def test_modify_rejects_null_and_object_values():
+    for value in (None, [1, None, 3], {"x": 0}):
+        result = _modify_node(_ONE_T, "T", {"translation": value})
+        assert "translation" in result and "<X3D" not in result

@@ -26,7 +26,7 @@ import cases as D          # noqa: E402
 import oracle              # noqa: E402
 
 from mcp.server.fastmcp import FastMCP          # noqa: E402
-from tools import semantic_web as sw_tools      # noqa: E402
+from x3d_mcp.tools import semantic_web as sw_tools      # noqa: E402
 
 EV = ROOT / "evidence"
 MANIFEST = EV / "manifest.json"

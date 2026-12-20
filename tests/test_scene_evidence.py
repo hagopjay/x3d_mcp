@@ -9,15 +9,15 @@ import time
 from pathlib import Path
 
 import pytest
-from mcp_compat import FastMCP, call_tool, input_schema, output_schema
+from x3d_mcp.mcp_compat import FastMCP, call_tool, input_schema, output_schema
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from tools import scene_evidence as ev_tools
-from transfer import blobs
-from x3d_utils import scene_brief as sb
-from x3d_utils import scene_evidence as ev
-from x3d_utils import x3dtrace as xt
+from x3d_mcp.tools import scene_evidence as ev_tools
+from x3d_mcp.transfer import blobs
+from x3d_mcp.x3d_utils import scene_brief as sb
+from x3d_mcp.x3d_utils import scene_evidence as ev
+from x3d_mcp.x3d_utils import x3dtrace as xt
 
 INJECTION = (Path(__file__).resolve().parent / "fixtures" / "scene_brief" / "injection_scene.x3d").read_text(encoding="utf-8")
 SCENE = ('<?xml version="1.0" encoding="UTF-8"?>\n<X3D profile="Immersive" version="4.0"><Scene>\n'
@@ -78,7 +78,7 @@ def test_registered_with_optional_inputs_no_output_schema_and_a_short_menu_entry
 
 
 def test_server_registers_the_tool_and_the_instructions_name_it():
-    import server
+    from x3d_mcp import server
     assert "scene_evidence" in {t.name for t in asyncio.run(server.mcp.list_tools())}
     assert "scene_evidence" in server.INSTRUCTIONS and "scene_brief" in server.INSTRUCTIONS
 

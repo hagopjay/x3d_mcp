@@ -12,12 +12,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from jsonschema import Draft202012Validator
 from lxml import etree
-from mcp_compat import FastMCP, call_tool, input_schema
+from x3d_mcp.mcp_compat import FastMCP, call_tool, input_schema
 
-from tools.convert import register
-from validation.profile import profile_nodes
-from validation.validate import load_json_schema, validate_xml
-from x3d_utils.gen_schema import (
+from x3d_mcp.tools.convert import register
+from x3d_mcp.validation.profile import profile_nodes
+from x3d_mcp.validation.validate import load_json_schema, validate_xml
+from x3d_mcp.x3d_utils.gen_schema import (
     DEFAULT_MAX_NODES, SchemaRequestError, build_generation_schema,
 )
 
@@ -336,7 +336,7 @@ def test_a_scene_the_schema_admits_converts_and_validates():
 @pytest.fixture
 def store(monkeypatch):
     import os
-    from transfer import blobs
+    from x3d_mcp.transfer import blobs
     for name in [n for n in os.environ if n.startswith(("X3D_MCP_BLOB", "X3D_MCP_ALLOWED", "X3D_MCP_SUMMARY",
                                                         "X3D_MCP_OFFLOAD"))]:
         monkeypatch.delenv(name, raising=False)
@@ -395,7 +395,7 @@ def test_the_tool_signature_gained_only_return_mode_after_the_original_parameter
 # -- hostile requests --------------------------------------------------------------------------------
 
 def test_the_node_list_and_what_the_report_echoes_are_bounded():
-    from x3d_utils.gen_schema import MAX_ASKED_NODES
+    from x3d_mcp.x3d_utils.gen_schema import MAX_ASKED_NODES
     with pytest.raises(SchemaRequestError, match="at most"):
         build_generation_schema("Interchange", [f"N{i}" for i in range(MAX_ASKED_NODES + 1)])
     with pytest.raises(SchemaRequestError, match="list of node names"):

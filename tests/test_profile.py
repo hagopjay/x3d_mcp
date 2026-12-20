@@ -6,8 +6,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from lxml import etree
-from validation.profile import check_profile, component_statements, profile_nodes
-from validation.semantic import validate_semantic
+from x3d_mcp.validation.profile import check_profile, component_statements, profile_nodes
+from x3d_mcp.validation.semantic import validate_semantic
 
 
 def _doc(profile: str, body: str, head: str = "") -> str:

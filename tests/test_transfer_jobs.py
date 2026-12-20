@@ -6,8 +6,8 @@ import time
 import anyio
 import pytest
 
-from transfer import jobs
-from transfer.jobs import Busy, run_exclusive
+from x3d_mcp.transfer import jobs
+from x3d_mcp.transfer.jobs import Busy, run_exclusive
 
 
 def test_waiting_calls_do_not_hold_worker_threads():

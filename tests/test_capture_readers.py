@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-SRC = Path(__file__).resolve().parents[1] / "src" / "x3d_utils"
+SRC = Path(__file__).resolve().parents[1] / "src" / "x3d_mcp" / "x3d_utils"
 
 
 def _load(name):

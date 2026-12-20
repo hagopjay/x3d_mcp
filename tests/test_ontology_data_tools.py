@@ -5,13 +5,13 @@ import json
 import time
 
 import pytest
-from mcp_compat import FastMCP, call_tool, uri_template
+from x3d_mcp.mcp_compat import FastMCP, call_tool, uri_template
 
-from tools import claims as claim_tools
-from tools import semantics
-from x3d_utils import claims, placement
-from x3d_utils.ontology import get_ontology
-from x3d_utils.ontology_guard import (
+from x3d_mcp.tools import claims as claim_tools
+from x3d_mcp.tools import semantics
+from x3d_mcp.x3d_utils import claims, placement
+from x3d_mcp.x3d_utils.ontology import get_ontology
+from x3d_mcp.x3d_utils.ontology_guard import (
     QueryRefused, QueryTimeout, check_node_type, guard_sparql, run_bounded,
 )
 
@@ -50,7 +50,7 @@ def test_guard_refuses(q):
     "SELECT ?c WHERE { ?c rdfs:subClassOf x3d:X3DNode } LIMIT 3",
 ])
 def test_guard_allows(q):
-    from x3d_utils.ontology import PREFIXES
+    from x3d_mcp.x3d_utils.ontology import PREFIXES
     guard_sparql(PREFIXES + q)
 
 
@@ -159,7 +159,7 @@ def test_placement_splits_pipe_separated_types():
 
 
 def test_query_loads_ontology_in_parent(monkeypatch):
-    import x3d_utils.ontology as onto_mod
+    import x3d_mcp.x3d_utils.ontology as onto_mod
     monkeypatch.setattr(onto_mod, "_instance", None)
     semantics._ask("ASK { x3d:Sphere rdfs:subClassOf x3d:X3DGeometryNode }", False)
     assert onto_mod._instance is not None

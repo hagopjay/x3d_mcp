@@ -25,15 +25,15 @@ import httpx
 import pytest
 import uvicorn
 import zstandard
-from mcp_compat import FastMCP, http_session
+from x3d_mcp.mcp_compat import FastMCP, http_session
 
 SRC = Path(__file__).resolve().parent.parent / "src"
 sys.path.insert(0, str(SRC))
 
-from tools import transfer as blob_tools
-from tools import validate_tool
-from transfer import blobs, routes
-from transfer.blobs import BlobConfig
+from x3d_mcp.tools import transfer as blob_tools
+from x3d_mcp.tools import validate_tool
+from x3d_mcp.transfer import blobs, routes
+from x3d_mcp.transfer.blobs import BlobConfig
 
 pytestmark = pytest.mark.filterwarnings("ignore:Use `streamable_http_client` instead:DeprecationWarning")
 
@@ -581,7 +581,7 @@ def test_blob_put_path_is_refused_over_http(live, tmp_path):
 PROBE = (
     "import asyncio, json, sys\n"
     "sys.path.insert(0, sys.argv[1])\n"
-    "import server\n"
+    "from x3d_mcp import server\n"
     "print(json.dumps({'tools': sorted(t.name for t in asyncio.run(server.mcp.list_tools()) "
     "if t.name.startswith('blob')), 'routes': sorted(r.path for r in server.mcp._custom_starlette_routes), "
     "'instructions': 'LARGE SCENES' in server.INSTRUCTIONS}))\n"
@@ -662,7 +662,7 @@ def test_real_server_process_serves_blob_routes_and_tools():
 def test_ingest_runs_off_the_event_loop(tmp_path, monkeypatch):
     """A 256 KiB gzip chunk can expand to tens of MB; decoding, hashing and compressing it
     on the loop thread stalled /pulse and /mcp."""
-    from transfer.blobs import Upload
+    from x3d_mcp.transfer.blobs import Upload
     seen = []
     real_feed, real_finish = Upload.feed, Upload.finish
     monkeypatch.setattr(Upload, "feed", lambda self, chunk: (seen.append(threading.get_ident()), real_feed(self, chunk))[1])
@@ -825,7 +825,7 @@ def test_unusable_spill_directory_stops_the_server_at_startup(tmp_path):
 
 
 def test_server_on_a_spill_directory_another_process_holds_stops_at_startup(tmp_path):
-    from transfer.blobs import BlobStore
+    from x3d_mcp.transfer.blobs import BlobStore
     d = tmp_path / "spill"
     owner = BlobStore(BlobConfig(spill_dir=str(d)))
     try:

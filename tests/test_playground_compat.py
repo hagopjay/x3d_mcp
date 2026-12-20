@@ -14,15 +14,15 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from validation import repair, semantic, validate
-from x3d_utils import source
+from x3d_mcp.validation import repair, semantic, validate
+from x3d_mcp.x3d_utils import source
 
 BASE_SIGNATURES = [
     (validate, "validate_xml", "(xml_string: str, version: str | None = None) -> dict"),
-    (validate, "validate_json", "(json_string: str) -> dict"),
+    (validate, "validate_json", "(json_string: str, *, strict: bool = False) -> dict"),
     (validate, "validate_scene", "(scene_manager) -> dict"),
     (validate, "resolve_xsd_version", "(declared: str | None) -> tuple[str, str | None]"),
-    (semantic, "semantic_diagnostics", "(xml_string: str) -> list[validation.semantic.Diagnostic]"),
+    (semantic, "semantic_diagnostics", "(xml_string: str) -> list[x3d_mcp.validation.semantic.Diagnostic]"),
     (semantic, "validate_semantic", "(xml_string: str) -> str"),
     (repair, "repair_x3d", "(xml_string: str) -> dict"),
 ]
@@ -40,10 +40,10 @@ def test_signature_of_a_function_the_playground_calls_is_unchanged(module, name,
 def test_the_playground_imports_exactly_these_functions():
     """If report.py starts using another validator, this list (and the one above) must grow with it."""
     text = (Path(__file__).resolve().parent.parent / "playground" / "report.py").read_text()
-    used = sorted(line.strip() for line in text.splitlines() if line.startswith(("from validation", "from x3d_utils")))
-    assert used == ["from validation.repair import repair_x3d",
-                    "from validation.semantic import NoSceneError, semantic_diagnostics",
-                    "from validation.validate import validate_xml"]
+    used = sorted(line.strip() for line in text.splitlines() if line.startswith(("from x3d_mcp.validation", "from x3d_mcp.x3d_utils")))
+    assert used == ["from x3d_mcp.validation.repair import repair_x3d",
+                    "from x3d_mcp.validation.semantic import NoSceneError, semantic_diagnostics",
+                    "from x3d_mcp.validation.validate import validate_xml"]
 
 
 def test_load_x3d_source_only_gained_an_optional_trailing_parameter():

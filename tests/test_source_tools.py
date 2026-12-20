@@ -7,12 +7,12 @@ import sys
 from pathlib import Path
 
 import pytest
-from mcp_compat import FastMCP, call_tool
+from x3d_mcp.mcp_compat import FastMCP, call_tool
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from tools import source_tools
-from x3d_utils import source_witness as srcw
+from x3d_mcp.tools import source_tools
+from x3d_mcp.x3d_utils import source_witness as srcw
 
 DOCTYPE = ("<?xml version='1.0' encoding='UTF-8'?>\n"
            "<!DOCTYPE X3D PUBLIC 'ISO//Web3D//DTD X3D 4.0//EN' 'https://www.web3d.org/specifications/x3d-4.0.dtd'>\n")

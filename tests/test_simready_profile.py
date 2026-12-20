@@ -39,7 +39,7 @@ def test_labels_are_judged_without_opting_in():
 
 def test_a_non_canonical_spelling_is_a_warning_as_in_simready_and_names_the_canonical_one():
     from lxml import etree
-    from validation.simready_checks import check_simready_labels
+    from x3d_mcp.validation.simready_checks import check_simready_labels
     text = doc(up.world(up.sr_body(shape_meta=up.labels(cityscapes="Traffic_Light"))))
     scene = etree.fromstring(text.encode()).find("Scene")
     ds = check_simready_labels(scene)
@@ -70,7 +70,7 @@ def test_thumbnail_named_and_absent_is_reported_only_with_a_folder(tmp_path):
 
 
 def test_vocabularies_are_generated_from_the_pinned_rulebook():
-    from validation.simready_vocab import SOURCE_COMMIT, VOCAB
+    from x3d_mcp.validation.simready_vocab import SOURCE_COMMIT, VOCAB
     assert SOURCE_COMMIT[:7] in up.RULES["pins"]["simready-foundation"]
     assert {k: len(v["names"]) for k, v in VOCAB.items()} == {
         "ade20k": 150, "cityscapes": 35, "coco": 80, "imagenet_1k": 998, "pascal_voc": 20, "sunrgbd": 10,

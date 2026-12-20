@@ -3,9 +3,8 @@
 The Web3D Consortium publishes every Example Archives scene in triple
 form (converted via X3dToTurtle.xslt); the X3D Semantics page documents
 canonical queries against them. These tests reproduce that query surface
-locally: each fixture is loaded together with the bundled ontology into
-one graph, which is the pattern a future query_scene_semantics tool will
-productize (issue #20).
+locally. Each fixture shares a graph with the bundled ontology, as in
+query_scene_semantics (issue #20).
 
 Triple-form conventions exercised here, per the Semantics page: DEF names
 become colon-prefixed subjects, USE occurrences append -USE-n, unnamed
@@ -13,15 +12,12 @@ nodes get positional names like :Shape_2_2_1_1, and every instance is
 typed `a x3do:<NodeType>`.
 """
 
-import sys
 from pathlib import Path
 
 import pytest
 import rdflib
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-
-from x3d_utils.ontology import PREFIXES, get_ontology
+from x3d_mcp.x3d_utils.ontology import PREFIXES, get_ontology
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "semantics"
 

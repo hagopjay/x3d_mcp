@@ -22,9 +22,9 @@ from dataclasses import asdict
 
 from lxml import etree
 
-from validation.repair import repair_x3d
-from validation.semantic import NoSceneError, semantic_diagnostics
-from validation.validate import validate_xml
+from x3d_mcp.validation.repair import repair_x3d
+from x3d_mcp.validation.semantic import NoSceneError, semantic_diagnostics
+from x3d_mcp.validation.validate import validate_xml
 
 _LINE_RE = re.compile(r"^Line (\d+): (.*)$", re.S)
 _PARSE_LINE_RE = re.compile(r"line (\d+)", re.I)

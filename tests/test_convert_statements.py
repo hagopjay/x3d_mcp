@@ -11,8 +11,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from lxml import etree
 
-from tools.convert import _parse_xml_to_model
-from validation.validate import validate_xml
+from x3d_mcp.tools.convert import _parse_xml_to_model
+from x3d_mcp.validation.validate import validate_xml
 
 _SCRIPTED = """<?xml version="1.0" encoding="UTF-8"?>
 <X3D profile="Immersive" version="4.1">

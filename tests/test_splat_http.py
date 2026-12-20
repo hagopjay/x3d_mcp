@@ -10,14 +10,14 @@ import time
 import httpx
 import pytest
 import uvicorn
-from mcp_compat import FastMCP, http_session
+from x3d_mcp.mcp_compat import FastMCP, http_session
 
 from .splat_fixtures import make_cloud, write_spz
 
-from tools import splats, validate_tool
-from tools import transfer as blob_tools
-from transfer import blobs, routes
-from transfer.blobs import BlobConfig
+from x3d_mcp.tools import splats, validate_tool
+from x3d_mcp.tools import transfer as blob_tools
+from x3d_mcp.transfer import blobs, routes
+from x3d_mcp.transfer.blobs import BlobConfig
 
 pytestmark = pytest.mark.filterwarnings("ignore:Use `streamable_http_client` instead:DeprecationWarning")
 

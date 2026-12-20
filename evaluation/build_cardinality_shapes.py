@@ -21,10 +21,10 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import rdflib  # noqa: E402
 
-from x3d_utils.x3duom import get_x3duom  # noqa: E402
+from x3d_mcp.x3d_utils.x3duom import get_x3duom  # noqa: E402
 
-OUT = ROOT / "src" / "validation" / "schemas" / "shapes" / "x3d-cardinality.shacl.ttl"
-ONTOLOGY = ROOT / "src" / "validation" / "schemas" / "X3dOntology4.1.ttl"
+OUT = ROOT / "src" / "x3d_mcp" / "validation" / "schemas" / "shapes" / "x3d-cardinality.shacl.ttl"
+ONTOLOGY = ROOT / "src" / "x3d_mcp" / "validation" / "schemas" / "X3dOntology4.1.ttl"
 NS = "https://www.web3d.org/specifications/X3dOntology4.1#"
 FILE_ACCESS = ("initializeOnly", "inputOutput")
 

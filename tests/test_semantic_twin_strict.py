@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from x3d_utils import semantic_web as sw
+from x3d_mcp.x3d_utils import semantic_web as sw
 
 TWIN = Path(__file__).resolve().parent.parent / "examples" / "semantic_twins"
 BASE = "https://example.org/scen/heritage/scene.ttl#"

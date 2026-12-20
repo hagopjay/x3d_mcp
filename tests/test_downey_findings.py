@@ -2,7 +2,7 @@
 
 mesh-colocated-points answers VG.016, a Mesh rule: closed polylines and tied scatter data repeat points on purpose.
 coordinate-precision past 2^38 says the value is suspect, not only that the mesh will jitter."""
-from validation.semantic import semantic_diagnostics
+from x3d_mcp.validation.semantic import semantic_diagnostics
 
 HEAD = "<X3D profile='Interchange' version='4.0'><Scene>"
 

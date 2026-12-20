@@ -3,7 +3,7 @@ Run from the repo's src/ directory (needs rdflib, pyshacl and x3d_utils)."""
 import json, sys, time
 from pathlib import Path
 import rdflib, pyshacl
-from x3d_utils import semantic_web as sw
+from x3d_mcp.x3d_utils import semantic_web as sw
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "build"))

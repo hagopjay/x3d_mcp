@@ -8,8 +8,8 @@ from lxml import etree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from validation.splat_arrays import SPLAT_SH, check_splat_arrays
-from validation import semantic
+from x3d_mcp.validation.splat_arrays import SPLAT_SH, check_splat_arrays
+from x3d_mcp.validation import semantic
 
 
 def old(attrs):
@@ -104,7 +104,7 @@ def _numpy1_fromstring(monkeypatch):
 
 
 def test_a_bad_token_is_found_where_numpy_only_warns(monkeypatch):
-    from validation.splat_arrays import first_bad_token, parse_numbers, ArrayError
+    from x3d_mcp.validation.splat_arrays import first_bad_token, parse_numbers, ArrayError
     import pytest
     _numpy1_fromstring(monkeypatch)
     attrs = {"positions": "0 0 0 1 1 1 x", "scales": "1 1 1 1 1 1", "orientations": "0 0 0 1 0 0 0 1", "opacities": "1 1",

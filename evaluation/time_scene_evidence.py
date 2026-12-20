@@ -14,8 +14,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from x3d_utils import scene_evidence as ev  # noqa: E402
-from x3d_utils import x3dtrace as xt  # noqa: E402
+from x3d_mcp.x3d_utils import scene_evidence as ev  # noqa: E402
+from x3d_mcp.x3d_utils import x3dtrace as xt  # noqa: E402
 
 RUNS = 7
 

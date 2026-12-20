@@ -11,10 +11,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from lxml import etree
 
-from validation.defuse import reorder_defs_xml
-from validation.semantic import semantic_diagnostics
-from validation.validate import validate_xml
-from x3d_utils.json2xml import JsonConversionError, json_to_xml
+from x3d_mcp.validation.defuse import reorder_defs_xml
+from x3d_mcp.validation.semantic import semantic_diagnostics
+from x3d_mcp.validation.validate import validate_xml
+from x3d_mcp.x3d_utils.json2xml import JsonConversionError, json_to_xml
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
@@ -360,7 +360,7 @@ def test_indentation_stops_growing_so_deep_documents_do_not_balloon():
 
 
 def test_the_element_count_is_capped(monkeypatch):
-    import x3d_utils.json2xml as mod
+    import x3d_mcp.x3d_utils.json2xml as mod
     monkeypatch.setattr(mod, "MAX_ELEMENTS", 50)
     json_to_xml(_doc(*[{"Group": {}}] * 40))
     with pytest.raises(JsonConversionError, match="more than 50 elements"):
