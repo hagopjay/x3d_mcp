@@ -45,7 +45,10 @@ def level2(tool: str, payload: dict) -> bool:
     """Call an MCP tool with a malformed payload; caught if the
     protocol layer rejects it before the tool function runs."""
     from x3d_mcp.mcp_compat import FastMCP
-    from mcp.server.fastmcp.exceptions import ToolError
+    try:
+        from mcp.server.fastmcp.exceptions import ToolError  # mcp 1.x
+    except ImportError:
+        from mcp.server.mcpserver.exceptions import ToolError  # mcp 2.x
     from x3d_mcp.tools import workflow
 
     mcp = FastMCP("ablation")
