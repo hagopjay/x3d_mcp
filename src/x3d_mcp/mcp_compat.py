@@ -150,3 +150,48 @@ def output_schema(tool: Any) -> dict | None:
 
 def uri_template(template: Any) -> str:
     return _field(template, "uriTemplate", "uri_template")
+
+
+class SessionStore:
+    """State kept per client session: a value from ``factory()`` for each connected session.
+
+    mcp 1.x hands every request of a session the same ServerSession object, so the object is the key. mcp 2.x
+    builds a new one per HTTP request, so there the ``mcp-session-id`` header is the key (kept in a bounded
+    least-recently-used table so abandoned sessions cannot pile up). ``get`` returns None when the call has no
+    live session (a direct in-process call), and the caller then uses its module-level fallback.
+    """
+
+    def __init__(self, factory, keep: int = 256):
+        import weakref
+        from collections import OrderedDict
+        self._factory = factory
+        self._keep = keep
+        self._by_object = weakref.WeakKeyDictionary()
+        self._by_id = OrderedDict()
+
+    def get(self, ctx):
+        try:
+            session = ctx.session
+        except (ValueError, AttributeError):
+            return None
+        if session is None:
+            return None
+        sid = None
+        try:
+            headers = ctx.headers
+            sid = headers.get("mcp-session-id") if headers else None
+        except Exception:
+            sid = None
+        if isinstance(sid, str) and sid:
+            value = self._by_id.get(sid)
+            if value is None:
+                value = self._by_id[sid] = self._factory()
+                while len(self._by_id) > self._keep:
+                    self._by_id.popitem(last=False)
+            else:
+                self._by_id.move_to_end(sid)
+            return value
+        value = self._by_object.get(session)
+        if value is None:
+            value = self._by_object[session] = self._factory()
+        return value

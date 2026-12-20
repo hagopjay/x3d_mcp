@@ -19,7 +19,7 @@ import time
 import weakref
 from collections import OrderedDict
 
-from x3d_mcp.mcp_compat import Context, FastMCP
+from x3d_mcp.mcp_compat import Context, FastMCP, SessionStore
 
 from x3d_mcp.transfer.outputs import document_info, input_info, parse_mode
 from x3d_mcp.transfer.tooling import holds_input, require_blob_access, resolve_input, run_heavy
@@ -32,7 +32,7 @@ DEFAULT_INLINE = 120_000
 SUMMARY_RESULTS = 25
 
 _fallback = sw.GraphCache()
-_session_caches: "weakref.WeakKeyDictionary" = weakref.WeakKeyDictionary()
+_sessions = SessionStore(sw.GraphCache)
 _PAGES: "OrderedDict[tuple, dict]" = OrderedDict()
 _PAGES_KEEP = 8
 _REPORTS: "OrderedDict[tuple, dict]" = OrderedDict()
@@ -49,16 +49,8 @@ def _cache(ctx) -> sw.GraphCache:
     """The calling session's scene graphs (a module-level cache when there is no live session)."""
     if ctx is None:
         return _fallback
-    try:
-        session = ctx.session
-    except (ValueError, AttributeError):
-        return _fallback
-    if session is None:
-        return _fallback
-    cache = _session_caches.get(session)
-    if cache is None:
-        cache = _session_caches[session] = sw.GraphCache()
-    return cache
+    cache = _sessions.get(ctx)
+    return _fallback if cache is None else cache
 
 
 def _inline_max() -> int:

@@ -12,7 +12,7 @@ Session scenes live only as long as the connection.
 
 import weakref
 
-from x3d_mcp.mcp_compat import Context, FastMCP
+from x3d_mcp.mcp_compat import Context, FastMCP, SessionStore
 
 from x3d_mcp.x3d_utils.scene import SceneManager, SceneError
 
@@ -21,7 +21,7 @@ from x3d_mcp.x3d_utils.scene import SceneManager, SceneError
 # tests); also keeps the old module-level name importable.
 _scene = SceneManager()
 
-_session_scenes: "weakref.WeakKeyDictionary" = weakref.WeakKeyDictionary()
+_sessions = SessionStore(SceneManager)
 
 
 def _scene_for(ctx: Context | None) -> SceneManager:
@@ -32,17 +32,8 @@ def _scene_for(ctx: Context | None) -> SceneManager:
     """
     if ctx is None:
         return _scene
-    try:
-        session = ctx.session
-    except (ValueError, AttributeError):
-        return _scene
-    if session is None:
-        return _scene
-    scene = _session_scenes.get(session)
-    if scene is None:
-        scene = SceneManager()
-        _session_scenes[session] = scene
-    return scene
+    scene = _sessions.get(ctx)
+    return _scene if scene is None else scene
 
 
 def register(mcp: FastMCP):
