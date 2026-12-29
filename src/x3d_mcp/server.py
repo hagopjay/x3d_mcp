@@ -40,7 +40,7 @@ from x3d_mcp.tools import (
     workflow, granular, convert, query, validate_tool, render, scene_ops, animate,
     claims as claim_tools, prompts, semantics, semantic_web, scene_brief as brief_tools,
     scene_evidence as evidence_tools, source_tools, bridge_tools, geo_bim, aov as aov_tools,
-    documentation, archives,
+    documentation, archives, usd_simready,
 )
 from x3d_mcp.tools import transfer as blob_tools
 from x3d_mcp.tools import splats as splat_tools
@@ -117,6 +117,12 @@ ELLIPSOIDAL metres); `tileset_from_geo_x3d` writes the tileset for its glb (ENU 
 frame); `ifc_features_glb` turns x3d.loom IFC MetadataSets into EXT_mesh_features + EXT_structural_metadata so a viewer \
 picks and styles by GlobalId; `tileset_inspect` checks what 3d-tiles-validator cannot (root frame on Earth, ENU, \
 content outside its box, b3dm alignment). Valid is not placed: load it in CesiumJS and look.
+
+OMNIVERSE (X3D <-> OpenUSD SimReady; needs the usd extra): every finished model can be an NVIDIA Omniverse asset. \
+`x3d_to_usd(path, out_dir)` writes the SimReady USD, reads it back, and has NVIDIA's validator and a MuJoCo drop test judge it; \
+`usd_to_x3d` brings any USD in; `usd_round_trip` measures what a crossing keeps; `simready_check` judges an existing USD. \
+SimReady wants facts only the author has (author, licence, category, Wikidata code, masses): ask, then write them into the X3D with \
+`simready_annotate_x3d`; never invent them, and pass on what the answer lists under `assumed`.
 When unsure, the answer is describe_node + validate_semantic -- not recall."""
 
 # Only when the blob store is on: tells the model how to keep big documents out of its context.
@@ -195,6 +201,7 @@ if _blob_cfg.enabled:
         _blob_routes.register(mcp, _blob_cfg)
 
 bridge_tools.register(mcp)  # X3D <-> MuJoCo bridge (needs the optional `mujoco` package)
+usd_simready.register(mcp)  # X3D <-> USD SimReady (all but simready_annotate_x3d need the optional usd-core)
 
 
 # Friendly responses on the root and /pulse paths under HTTP transport.

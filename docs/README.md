@@ -19,6 +19,7 @@ and nothing is generated from it.
 | [scene-brief.md](scene-brief.md) | `scene_brief`: a scene described in a byte budget you set, with the author's text kept out: facets, the budget ladder, trust tiers, limits |
 | [scene-evidence.md](scene-evidence.md) | `scene_evidence`: the quote behind a value, checked by code (FIND, COMPARE, BIND): verdicts, field forms, trust tiers, limits, timings |
 | [splats.md](splats.md) | Gaussian splat files: `splat_inspect`, `splat_chunk`, the chunked envelope, the oversize verdict of `validate_x3d`, settings, limits, what was verified |
+| [usd-simready.md](usd-simready.md) | X3D to OpenUSD SimReady and back: `x3d_to_usd`, `usd_to_x3d`, `usd_round_trip`, `simready_check`, `simready_annotate_x3d`, the command line, where a file states each fact, limits |
 
 ## The Accountability Playground
 
