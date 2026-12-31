@@ -13,6 +13,7 @@ and nothing is generated from it.
 | [x3d-node-reference.md](x3d-node-reference.md) | Nodes the server generates and checks |
 | [x3d-validation-strategy.md](x3d-validation-strategy.md) | The validation layers: XML, XSD, semantic |
 | [x3d-examples.md](x3d-examples.md) | Worked example scenes |
+| [speech.md](speech.md) | Talking heads: `speak_x3d` setup, the three kinds of file, adding a voice to a world, limits, what was verified |
 | [x3d-tools-and-references.md](x3d-tools-and-references.md) | Browsers, converters, specifications |
 | [ecosystem-research.md](ecosystem-research.md) | The wider ecosystem the server sits in |
 | [transfer-layer.md](transfer-layer.md) | Moving large scenes in and out without the model: the blob store, `/blob` routes, `blob_id` and `return_mode`, settings, security |
