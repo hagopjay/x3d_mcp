@@ -155,7 +155,7 @@ def test_where_can_place_paging_and_errors(mcp):
 def test_placement_splits_pipe_separated_types():
     gain = {(r["parent"], r["field"]) for r in placement.where_can_place("Gain", 0, 500)["rows"]}
     assert ("SpatialSound", "children") in gain
-    assert placement.get_table()["row_count"] == 6509
+    assert placement.get_table()["row_count"] == 6706
 
 
 def test_query_loads_ontology_in_parent(monkeypatch):
@@ -247,4 +247,4 @@ def test_where_can_place_rows_carry_the_xsd_verdict(mcp):
     sphere = placement.where_can_place("Sphere", 0, 500)
     assert next(r for r in sphere["rows"] if (r["parent"], r["field"]) == ("Shape", "geometry"))["xsd"] == "A"
     whole = [placement.xsd_verdict(r["parent"], r["field"], c) for c, rows in placement.get_table()["rows"].items() for r in rows]
-    assert (whole.count("A"), whole.count("R"), whole.count("I")) == (4879, 740, 890)
+    assert (whole.count("A"), whole.count("R"), whole.count("I")) == (5029, 791, 886)

@@ -10,10 +10,10 @@
    "sha256": "ecd77d17efc56ef9513c3b6e030d5deef4089b79278e363325ebd0b0d8b3711b"
   },
   "x3d-4.0.dtd": {
-   "sha256": "7ca41e6fd55cc5d05fb5d14f6d2e99d8267bb30e0d75fd93db1119e536140d1b"
+   "sha256": "8a4d23b0e13a947239f9da4fc9848cf54dee20bb3feb34ad6070a2e74d3b4147"
   },
   "x3d-4.1.dtd": {
-   "sha256": "6fa2ff2db37d0cf34c949d899aff55e3ded9f0e9f6ce73aad295360e409600ed"
+   "sha256": "19592443b43142b94e72dae70e631fcf3fe5a6e328a41533153c0e67e4bcc0ca"
   }
  },
  "rules": {
@@ -9070,19 +9070,6 @@
      "version"
     ]
    },
-   "XvlShell": {
-    "defaults": {
-     "containerField": "geometry"
-    },
-    "tokenized": [
-     "DEF",
-     "USE",
-     "class",
-     "containerField",
-     "id",
-     "shellType"
-    ]
-   },
    "component": {
     "defaults": {},
     "tokenized": [
@@ -14250,19 +14237,6 @@
      "id",
      "profile",
      "version"
-    ]
-   },
-   "XvlShell": {
-    "defaults": {
-     "containerField": "geometry"
-    },
-    "tokenized": [
-     "DEF",
-     "USE",
-     "class",
-     "containerField",
-     "id",
-     "shellType"
     ]
    },
    "component": {

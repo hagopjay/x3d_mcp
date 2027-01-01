@@ -80,7 +80,7 @@ Two releases are bundled in `src/validation/schemas/`:
 | File | Source | sha256 |
 |---|---|---|
 | `X3dOntology4.0.ttl` | as before | `b7bb83d1...` |
-| `X3dOntology4.1.ttl` | Consortium semantics, SVN r40416 | `057f1ba083a636aa50332f87fda0bfa76793876c2b14c86f51dd6db55639f2d8` |
+| `X3dOntology4.1.ttl` | web3d.org copy of 21 December 2026 | `c607ce0323d1d646ab6b28798bb48865d57f28be79ab8822692b2e5cb5bf063a` |
 
 `query_ontology`, `query_ontology_page`, `node_parents` and `describe_ontology_term` still read 4.0 by default and
 give the same answers as before. `ontology_version_for(version)` picks a release for a document: 4.0 for X3D 3.x
@@ -207,7 +207,7 @@ Answers carry their counting rules:
 
 ```json
 {"x3d_mcp_commit": "<git HEAD or X3D_MCP_COMMIT>", "x3d_mcp_dirty": false,
- "ontology": {"version": "4.1", "file": "X3dOntology4.1.ttl", "sha256": "057f1ba0..."},
+ "ontology": {"version": "4.1", "file": "X3dOntology4.1.ttl", "sha256": "c607ce03..."},
  "shapes": {"name": "x3d-core", "sha256": "..."}, "x3duom_sha256": "...",
  "converter": {"stylesheet": "X3dToTurtle.xslt r40388", "stylesheet_sha256": "e3c5aa40...", "tables_sha256": "..."},
  "rdflib": "7.6.0", "pyshacl": "0.40.2", "owlrl": "7.6.2", "python": "3.13.x"}

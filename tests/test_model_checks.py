@@ -101,8 +101,8 @@ def test_string_not_in_its_list():
 
 
 def test_near_miss_gets_a_suggestion():
-    (m,) = messages("<RigidBodyCollection><CollisionCollection containerField='collider' appliedParameters='\"SLIP_1\"'/></RigidBodyCollection>")
-    assert "SLIP-1" in m and "Did you mean" in m
+    (m,) = messages("<RigidBodyCollection><CollisionCollection containerField='collider' appliedParameters='\"SLIP-1\"'/></RigidBodyCollection>")
+    assert "SLIP_1" in m and "Did you mean" in m
 
 
 def test_open_lists_are_left_alone():

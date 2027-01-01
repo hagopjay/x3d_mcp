@@ -1,6 +1,6 @@
 # x3d-cardinality: an SFNode field holds at most one node. GENERATED, do not edit:
 #   python evaluation/build_cardinality_shapes.py
-# Source: X3DUOM 4.1 field types. 267 node shapes, 69 property shapes, 481 (node, field) pairs.
+# Source: X3DUOM 4.1 field types. 267 node shapes, 69 property shapes, 482 (node, field) pairs.
 # Fields skipped because the X3D Ontology 4.1 declares no has<Field> property: none.
 # A USE counts: it occupies the field. validate_semantic reports the same as sfnode-multiple.
 
@@ -392,7 +392,7 @@ xc:HAnimJoint a sh:NodeShape ; sh:targetClass x3do:HAnimJoint ; sh:property xc:o
 xc:HAnimMotion a sh:NodeShape ; sh:targetClass x3do:HAnimMotion ; sh:property xc:one_metadata .
 xc:HAnimPose a sh:NodeShape ; sh:targetClass x3do:HAnimPose ; sh:property xc:one_metadata .
 xc:HAnimSegment a sh:NodeShape ; sh:targetClass x3do:HAnimSegment ; sh:property xc:one_coord , xc:one_metadata .
-xc:HAnimSite a sh:NodeShape ; sh:targetClass x3do:HAnimSite ; sh:property xc:one_metadata .
+xc:HAnimSite a sh:NodeShape ; sh:targetClass x3do:HAnimSite ; sh:property xc:one_coord , xc:one_metadata .
 xc:ImageCubeMapTexture a sh:NodeShape ; sh:targetClass x3do:ImageCubeMapTexture ; sh:property xc:one_metadata , xc:one_textureProperties .
 xc:ImageTexture a sh:NodeShape ; sh:targetClass x3do:ImageTexture ; sh:property xc:one_metadata , xc:one_textureProperties .
 xc:ImageTexture3D a sh:NodeShape ; sh:targetClass x3do:ImageTexture3D ; sh:property xc:one_metadata , xc:one_textureProperties .

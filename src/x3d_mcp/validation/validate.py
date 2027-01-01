@@ -42,8 +42,24 @@ XSD_PATH = XSD_PATHS[DEFAULT_XSD_VERSION]
 XSI_NS = "https://www.w3.org/2001/XMLSchema-instance"     # the wrong https form x3d.py up to 4.0.65.7 wrote (repair.py corrects it)
 XSI_NS_STD = "http://www.w3.org/2001/XMLSchema-instance"
 
+# The published X3D schemas import the W3C XML Signature schema by URL. The
+# bundled files are unmodified web3d.org copies, so map those URLs to the
+# bundled W3C copy here instead of editing the schemas. The undated URL and
+# the 2002 Recommendation differ only in a revision comment.
+BUNDLED_IMPORTS = {
+    f"{scheme}://www.w3.org/TR/{path}/xmldsig-core-schema.xsd": "xmldsig-core-schema.xsd"
+    for scheme in ("http", "https")
+    for path in ("xmldsig-core", "2002/REC-xmldsig-core-20020212")
+}
+
 _schemas: dict[str, etree.XMLSchema] = {}
 _version_nodes: dict[str, set[str]] | None = None
+
+
+class _BundledImports(etree.Resolver):
+    def resolve(self, url, public_id, context):
+        name = BUNDLED_IMPORTS.get(url)
+        return self.resolve_filename(str(SCHEMAS_DIR / name), context) if name else None
 
 
 def resolve_xsd_version(declared: str | None) -> tuple[str, str | None]:
@@ -74,8 +90,10 @@ def _get_schema(version: str = DEFAULT_XSD_VERSION) -> etree.XMLSchema:
     schema = _schemas.get(version)
     if schema is not None:
         return schema
-    # Parse with the schemas dir as base so includes resolve correctly
-    schema_doc = etree.parse(str(XSD_PATHS[version]))
+    # Relative includes resolve against the schemas directory; no network access.
+    parser = etree.XMLParser(no_network=True)
+    parser.resolvers.add(_BundledImports())
+    schema_doc = etree.parse(str(XSD_PATHS[version]), parser)
     schema = etree.XMLSchema(schema_doc)
     _schemas[version] = schema
     return schema
