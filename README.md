@@ -1,6 +1,6 @@
 # x3d_mcp
 
-Build, check, animate and preview [X3D scenes](https://www.web3d.org/x3d/what-x3d) from a [Model Context Protocol (MCP)](https://en.wikipedia.org/wiki/Model_Context_Protocol) client. The server exposes **38 tools**, **four guided prompts**, **two ontologies** and a **searchable Example Archives index**. It runs locally over stdio or serves clients over Streamable HTTP.
+Build, check, animate and preview [X3D scenes](https://www.web3d.org/x3d/what-x3d) from a [Model Context Protocol (MCP)](https://en.wikipedia.org/wiki/Model_Context_Protocol) client. The server exposes **70 core tools**, **four guided prompts**, **two ontologies** and a **searchable Example Archives index**. It runs locally over stdio or serves clients over Streamable HTTP.
 
 [Quickstart](#quickstart) · [Detailed start](#detailed-start) · [Client configuration](#client-configuration) · [Validation](#validation-pipeline) · [Tools](#mcp-tools) · [Tests](#testing-and-evaluation) · [Self-hosting](DEPLOYMENT.md) · [Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md)
 
@@ -96,6 +96,10 @@ For trusted scenes over local stdio, install the `xslt` extra and configure a pi
 - [Model documentation](docs/model-documentation.md) uses `X3D_DOCUMENTATION_XSLT`. Save the HTML returned by `document_x3d` to browse the source and event routing table.
 - [Schematron validation](docs/schematron.md) uses `X3D_SCHEMATRON_XSLT`. Call `validate_schematron` explicitly for additional diagnostics. Allow several GiB of memory and roughly a minute for compilation, depending on the machine.
 
+### Optional talking heads
+
+`speak_x3d` turns a sentence into a glass HAnim head that says it, on its own or inside a copy of a world you already have. It runs [Glassvoice](https://github.com/nicholaslocascio/glassvoice), a simulated vocal tract, on your machine. Set `GLASSVOICE_DIR` and see [talking heads](docs/speech.md).
+
 ### Streamable HTTP transport
 
 This repository provides a self-hosted server. It does not advertise a public Web3D endpoint. To start a private endpoint on this machine, bind to the loopback address.
@@ -115,6 +119,7 @@ Connect a Streamable HTTP client to `http://127.0.0.1:8000/mcp`. In another term
 | Interactive HTML | `x3dom_page` and `x3dom_starter` | Same, rendered in the client’s browser |
 | PNG rendering | `render_image` and `render_current_scene` with the `render` extra | Disabled, including `save_path` |
 | Model documentation and Schematron | Optional `xslt` extra and local stylesheets | Disabled |
+| Talking heads | `speak_x3d` with Node and `GLASSVOICE_DIR` | Disabled |
 
 On disconnect, MCP SDK 1.30.0 can log `ClosedResourceError` from the standalone SSE writer after a successful `DELETE /mcp`. In the [HTTP check](ci/check_http.py), the other client retains its scene and a new session starts empty. Investigate errors during active requests separately.
 
@@ -236,6 +241,7 @@ x3d_mcp/                  # src/x3d_mcp/
       query.py             # Node/field metadata queries
       render.py            # X3DOM HTML pages + X_ITE render-to-PNG (optional playwright)
       scene_ops.py         # Scene CRUD: modify, remove, move nodes
+      speech.py            # speak_x3d: a sentence to a talking head (optional Node + Glassvoice)
       animate.py           # Animation chain generation (TimeSensor + Interpolator + ROUTE)
       semantics.py         # SPARQL query tools over the bundled X3D Ontology
       semantic_web.py      # scene_to_rdf, sparql_scene, shacl_validate, rdf_infer, ontology_vs_gate
@@ -446,6 +452,7 @@ The quote behind a value, checked by code. A writer lists, per value, the exact 
 | `render_aovs` | Render one view to vision passes with [x3d.wgpu](https://github.com/hagopjay/x3d.wgpu): RGB, instance ids (DEF, node type and PROTO per id), planar metric depth, world normals and a pinhole `camera.json` (K, OpenCV and OpenGL extrinsics). Re-checks the manifest's sha256 for every file. Needs the `x3d-view` binary: set `X3D_VIEW_BIN` or put it on PATH. |
 | `render_current_scene` | Render the current granular scene to PNG via the same X\_ITE backend. |
 | `document_x3d` | Generate a [static HTML listing](docs/model-documentation.md) with tooltips, DEF/USE navigation and event routing for a trusted model. |
+| `speak_x3d` | Write a glass HAnim head that says a sentence, with sound, as its own file or inside a copy of an existing world (`world_path`). Returns paths, length and phonemes. Local stdio; needs Node and a [Glassvoice checkout](docs/speech.md). |
 
 Both PNG tools run in local stdio mode and need [Playwright and Chromium](#optional-png-rendering). Pass `save_path` to also write a local copy.
 
@@ -621,6 +628,7 @@ Use `list_components` for the complete inventory or `list_nodes(component="Geome
 | `usd-core`, `numpy`, `pillow` | >=25.5, >=1.26, >=10 (optional `[usd]` extra) | X3D to OpenUSD SimReady and back |
 | `simready-validate`, `simready-foundation-tier-core` | >=2026.10 (optional `[simready]` extra, Python 3.12 and 3.13) | NVIDIA's validator, run as a separate program by `x3d_to_usd` and `simready_check` |
 | `saxonche` | `==12.10.1`, optional `xslt` extra | Local XSLT processing for `document_x3d` and `validate_schematron` |
+| Node and Glassvoice | Node 20 or later and a local checkout (optional) | The simulated voice behind `speak_x3d`; see [docs/speech.md](docs/speech.md) |
 | `packaging` | `>=24`, optional `dev` extra | Dependency-constraint checks in `ci/` |
 | `playwright` | >=1.40 (optional `[render]` extra) | Headless Chromium for `render_image` / `render_current_scene` |
 | X\_ITE | 16.9.1, pinned, loaded from jsDelivr at render time | WebGL engine behind `render_image`; set `X3D_MCP_XITE_JS` to a locally served `x_ite.min.js` for offline use (see Rendering offline) |
@@ -715,6 +723,7 @@ See the [results for seven archives](docs/roadmap.md#archive-results). The scann
 | [docs/ecosystem-research.md](docs/ecosystem-research.md) | Survey of existing tools, Python vs TypeScript analysis, community resources |
 | [docs/transfer-layer.md](docs/transfer-layer.md) | Large scenes: the blob store, `/blob` upload routes, `blob_id` / `return_mode` on the tools, operator settings |
 | [docs/semantic-web-tools.md](docs/semantic-web-tools.md) | Scenes as RDF: `scene_to_rdf` conventions and fidelity, `sparql_scene`, the `x3d-core` SHACL shapes, `rdf_infer`, `ontology_vs_gate`, `instrument`, limits |
+| [docs/speech.md](docs/speech.md) | Talking heads: `speak_x3d` setup, the three kinds of file, adding a voice to a world, limits, what was verified |
 | [docs/scene-brief.md](docs/scene-brief.md) | `scene_brief`: a budgeted, trust-tiered scene description; the facets, the budget ladder, what is kept out and why, limits, what was measured |
 | [docs/scene-evidence.md](docs/scene-evidence.md) | `scene_evidence`: the quote behind a value, checked by code; the verdicts, the field forms, what is kept out, limits, what was measured |
 | [docs/splats.md](docs/splats.md) | Gaussian splats: `splat_inspect`, `splat_chunk`, the chunked envelope, the oversize verdict of `validate_x3d`, limits, what was and was not verified |

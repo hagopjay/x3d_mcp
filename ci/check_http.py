@@ -53,6 +53,7 @@ async def check():
             assert "disabled" in await other("render_image", content=xml)
             assert "disabled" in await other("render_current_scene")
             assert "disabled" in await other("document_x3d", content=xml, expect_error=True)
+            assert "disabled" in await other("speak_x3d", text="Hello.", out_dir="out", expect_error=True)
             qa = json.loads(await other("validate_schematron", content=xml))
             assert "stdio" in qa["error"], qa
             report = json.loads(await other("validate_x3d", path="example.x3d"))

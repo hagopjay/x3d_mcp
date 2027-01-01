@@ -37,7 +37,7 @@ except ConfigError as _exc:
 _real_stdout = sys.stdout
 sys.stdout = sys.stderr
 from x3d_mcp.tools import (
-    workflow, granular, convert, query, validate_tool, render, scene_ops, animate,
+    speech, workflow, granular, convert, query, validate_tool, render, scene_ops, animate,
     claims as claim_tools, prompts, semantics, semantic_web, scene_brief as brief_tools,
     scene_evidence as evidence_tools, source_tools, bridge_tools, geo_bim, aov as aov_tools,
     documentation, archives, usd_simready,
@@ -112,6 +112,9 @@ an X3D scene and lists what was lost; `simulate` runs MJCF, a bridge scene or an
 on MuJoCo and returns a trial record; `validate_scene` checks a scene or package against X3D and the \
 bridge contract.
 
+SPEECH: `speak_x3d(text, out_dir | world_path)` writes a glass HAnim head that says a sentence, with sound, on its \
+own or inside a copy of an existing world; it returns paths, not scenes, and needs local stdio plus GLASSVOICE_DIR.
+
 GEO + BIM (CesiumJS / 3D Tiles 1.1 and IFC): `geo_place_x3d` puts a scene on WGS84 (GeoLocation; height is \
 ELLIPSOIDAL metres); `tileset_from_geo_x3d` writes the tileset for its glb (ENU root, box from the vertices, Z-up tile \
 frame); `ifc_features_glb` turns x3d.loom IFC MetadataSets into EXT_mesh_features + EXT_structural_metadata so a viewer \
@@ -179,6 +182,7 @@ render.register(mcp)
 scene_ops.register(mcp)
 animate.register(mcp)
 prompts.register(mcp)
+speech.register(mcp)  # speak_x3d: a sentence to a talking head (needs Node and GLASSVOICE_DIR)
 semantics.register(mcp)
 documentation.register(mcp)  # document_x3d: static HTML listing of a trusted model (needs the xslt extra)
 archives.register(mcp)       # Web3D Example Archives search and dataset

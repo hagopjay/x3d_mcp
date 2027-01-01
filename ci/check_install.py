@@ -25,6 +25,7 @@ async def exercise(command, args):
     async with stdio_client(server) as streams, ClientSession(*streams) as client:
         await client.initialize()
         names = {t.name for t in (await client.list_tools()).tools}
+        assert "speak_x3d" in names
         assert {"validate_x3d", "create_geometry", "node_parents", "document_x3d",
                 "query_scene_semantics", "validate_schematron", "search_examples", "simready_annotate_x3d"} <= names
 
