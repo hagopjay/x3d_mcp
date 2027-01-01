@@ -1,4 +1,4 @@
-"""The X3D SimReady profile (draft 2): what NVIDIA's SimReady Foundation asks of an asset, stated in an X3D file.
+"""The X3D SimReady profile (draft 3): what NVIDIA's SimReady Foundation asks of an asset, stated in an X3D file.
 
 Plain X3D leaves these open: a file may be in centimetres, built of Spheres, carry no licence and no labels, and
 still be valid X3D. SimReady closes them. A file opts in here, and only then is it judged:
@@ -14,6 +14,9 @@ still be valid X3D. SimReady closes them. A file opts in here, and only then is 
     labels      a MetadataSet named "semantics:labels" in a node's metadata field; each MetadataString in it is one
                 taxonomy: its name is the SemanticsLabelsAPI instance (wikidata_qcode, coco, material, ...), its
                 value the labels. A label on a Shape, any ancestor, or its Appearance or material covers the Shape.
+    draft 3     adds simready:forward and simready:colorspace in <head>, and the sets simready:physics, simready:nonvisual
+                and "simready" (a wrapper for several sets on one node). x3d_mcp.usd reads and writes them; the table is in
+                docs/usd-simready.md.
 
 Each check names the SimReady requirement it answers. docs/USD-VALIDATION-PARITY.md lists them rule by rule and
 tests/test_usd_parity.py runs one failing and one passing scene for each. The same proof scenes are converted to
@@ -74,7 +77,10 @@ def _strings(value: str | None) -> list:
 
 
 def _label_sets(el):
-    return [c for c in el if _tag(c) == "MetadataSet" and (c.get("name") or "").strip() == _LABEL_SET]
+    """The label sets of a node: in its metadata field, or one level down in the set "simready" that holds several."""
+    sets = [c for c in el if _tag(c) == "MetadataSet"]
+    sets += [c for s in sets if (s.get("name") or "").strip() == "simready" for c in s if _tag(c) == "MetadataSet"]
+    return [c for c in sets if (c.get("name") or "").strip() == _LABEL_SET]
 
 
 def _labels(el) -> dict:
@@ -161,10 +167,21 @@ def check_simready_units(scene) -> list:
     return []
 
 
+def _touch_only(scene) -> set:
+    """The collision shapes that nobody sees. A file that draws its shapes apart from its bodies keeps simple ones here,
+    which is what SimReady wants; in a file whose shapes are all inside bodies, those are the asset and are judged."""
+    shapes = [s for s in scene.iter() if _tag(s) == "Shape" and not s.get("USE")]
+    inside = {s for s in shapes if s.getparent() is not None and _tag(s.getparent()) == "CollidableShape"}
+    return inside if len(inside) < len(shapes) else set()
+
+
 def _geometry(scene):
+    unseen = _touch_only(scene)
     for el in scene.iter():
         t = _tag(el)
         if (t in _MESHES or t in _PRIMITIVES) and not el.get("USE") and _tag(el.getparent()) not in ("ProtoBody", "field", "fieldValue"):
+            if el.getparent() in unseen:
+                continue
             yield el, t
 
 
@@ -301,9 +318,9 @@ def check_simready_labelled(scene) -> list:
     feats = _features(head)
     if not _bound(head) or not feats & {"semantic_labels", "material_labels"}:
         return []
-    defs, out = _defs(scene), []
+    defs, out, unseen = _defs(scene), [], _touch_only(scene)
     for sh in scene.iter():
-        if _tag(sh) != "Shape" or sh.get("USE"):
+        if _tag(sh) != "Shape" or sh.get("USE") or sh in unseen:
             continue
         if not any(_tag(c) in _MESHES or _tag(c) in _PRIMITIVES for c in sh):
             continue

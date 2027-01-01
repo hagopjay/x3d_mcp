@@ -24,6 +24,7 @@ the resulting XML to `validate_x3d` and `validate_semantic` as `content`.
 ## Optional features
 
 - Install `x3d-mcp[render]` and run `python -m playwright install chromium` to render trusted local scenes as PNGs.
+- Install `x3d-mcp[usd,bridge]` to turn X3D models into [SimReady OpenUSD assets](https://github.com/Web3DConsortium/x3d_mcp/blob/main/docs/usd-simready.md) for NVIDIA Omniverse, and USD into X3D. `x3d-mcp[simready]` adds NVIDIA's validator.
 - Install `x3d-mcp[xslt]` and follow the local stylesheet setup for [model documentation](https://github.com/Web3DConsortium/x3d_mcp/blob/main/docs/model-documentation.md) and [Schematron validation](https://github.com/Web3DConsortium/x3d_mcp/blob/main/docs/schematron.md).
 - For Streamable HTTP, follow the [self-hosting guide](https://github.com/Web3DConsortium/x3d_mcp/blob/main/DEPLOYMENT.md). The server has no built-in authentication.
 

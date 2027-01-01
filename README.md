@@ -219,6 +219,7 @@ The wheel installs the server under `x3d_mcp`. The dataset, evaluation and test 
 | [`mcp_compat.py`](src/x3d_mcp/mcp_compat.py) | The one import point for the MCP SDK; runs on mcp 1.x and 2.x |
 | [`transfer/`](src/x3d_mcp/transfer) | Blob store and routes; SPZ and PLY readers, splat chunker and inspector |
 | [`mujoco_bridge/`](src/x3d_mcp/mujoco_bridge) | X3D to MuJoCo bridge |
+| [`usd/`](src/x3d_mcp/usd) | X3D to OpenUSD SimReady and back |
 
 Module guide. Every path below is under `src/x3d_mcp/` (the old top-level `tools/`, `validation/`, `x3d_utils/`, `transfer/` and `mcp_compat.py` moved there).
 
@@ -241,6 +242,7 @@ x3d_mcp/                  # src/x3d_mcp/
       scene_brief.py       # scene_brief (a thin wrapper over x3d_utils/scene_brief.py)
       scene_evidence.py    # scene_evidence (a thin wrapper over x3d_utils/scene_evidence.py)
       splats.py            # splat_inspect, splat_chunk (optional numpy)
+      usd_simready.py      # x3d_to_usd, usd_to_x3d, usd_round_trip, simready_check (optional usd-core), simready_annotate_x3d
       geo_bim.py           # geo_place_x3d, tileset_from_geo_x3d, ifc_features_glb, tileset_inspect
       prompts.py           # MCP prompts for guided workflows
     x3d_utils/
@@ -256,6 +258,7 @@ x3d_mcp/                  # src/x3d_mcp/
       x3dtrace.py          # The quote-find-compare-locate engine, vendored from x3d.ML (stdlib only; NOTICE-x3dtrace.md)
       source.py            # Inline-content / file-path input resolver
     transfer/              # Blob store and routes (blobs.py, routes.py); SPZ/PLY readers, chunker, inspector (spz.py, ply.py, chunk.py, inspect_splats.py)
+    usd/                   # X3D <-> OpenUSD SimReady: a reader and a writer per format around one model (model.py), comparison, NVIDIA's verdict, drop test, command line
     validation/
       validate.py          # XSD + JSON validation pipeline
       data_checks.py       # Cross-field, reference and file checks matched to the glTF-Validator code list
@@ -478,6 +481,20 @@ Gaussian splat files are 5 to 65 MB and one `GaussianSplats` node cannot be vali
 
 `validate_x3d` on a scene that is still too big answers `verdict: "not-checkable-at-this-size"` with an array-level check and a structure check, instead of `XML parse error`.
 
+### Omniverse Tools (OpenUSD SimReady)
+
+Every finished model can be an NVIDIA Omniverse asset, and any USD can become X3D. They need `pip install 'x3d-mcp[usd]'`; the `bridge` extra adds the drop test and the `simready` extra NVIDIA's validator. See [docs/usd-simready.md](docs/usd-simready.md).
+
+| Tool | Description |
+|------|-------------|
+| `x3d_to_usd` | Write the SimReady USD: +Z up, metres, kilograms, meshes, UsdPreviewSurface and OpenPBR looks, bodies, masses, colliders, joints, labels, thumbnail, and one switch each for PhysX, Newton and MuJoCo. The file is read back and compared, judged by NVIDIA's `simready-validate`, and dropped on a floor in MuJoCo. `assumed` lists every value the X3D did not state. |
+| `usd_to_x3d` | Turn `.usd`, `.usda`, `.usdc` or `.usdz` into X3D 4.0, physics and animation included. |
+| `usd_round_trip` | X3D to USD to X3D to USD, every difference listed with both values. Writes nothing. |
+| `simready_check` | Judge a USD that already exists. |
+| `simready_annotate_x3d` | Write the facts SimReady asks for (author, licence, category, Wikidata code, masses, labels) into the X3D. Always registered. |
+
+The same path runs from a command line, for one file or a folder: `python -m x3d_mcp.usd usd *.x3d -o assets --jobs 4`.
+
 ### Geo-BIM Tools (CesiumJS / 3D Tiles and IFC)
 
 X3D says where a model is with `GeoLocation`; 3D Tiles says it with a root `transform`; IFC says what each part is. These tools keep the three in step. Standard library only, always registered. See [docs/geo-bim.md](docs/geo-bim.md) and the receipted demo, x3d.demo `docs/demos/geo-bim/v1/`.
@@ -501,7 +518,7 @@ Animation tools operate on XML documents. They build on [niknarra/x3d-mcp](https
 
 ## MCP Prompts
 
-These four prompts guide a client through a sequence of calls. They are adapted from [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp).
+These six prompts guide a client through a sequence of calls. They are adapted from [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp).
 
 | Prompt | Argument | Description |
 |--------|----------|-------------|
@@ -509,6 +526,7 @@ These four prompts guide a client through a sequence of calls. They are adapted 
 | `audit_scene` | `content` | Audit existing X3D content for schema and authoring issues. Walks through `validate_x3d`, `validate_semantic`, `describe_node`, and the scene CRUD tools. |
 | `semantic_audit` | `content`, `focus` | Audit what a scene means: `scene_to_rdf`, `sparql_scene`, `shacl_validate`, then `validate_x3d` / `validate_semantic`, with each verified finding recorded by `claim_append`. |
 | `animate_scene` | `target_description` | Add animation. Walks through `x3d_animation_info`, `describe_node`, `animate_x3d_node`, validation, and rendering. |
+| `make_simready` | `path` | Turn a finished model into an Omniverse asset: check the X3D, ask for the missing facts, `simready_annotate_x3d`, `x3d_to_usd`, and what to report. |
 | `convert_to_x3dom` | -- | Convert X3D content to a browser-viewable X3DOM HTML page via `validate_x3d` and `x3dom_page`. |
 
 ## Dataset Pipeline
@@ -600,6 +618,8 @@ Use `list_components` for the complete inventory or `list_nodes(component="Geome
 | `rdflib` | >=7.0 | SPARQL queries over the bundled X3D Ontology and scene graphs |
 | `pyshacl` | >=0.30,<1 | `shacl_validate`; its `owlrl` dependency runs the `rdfs` / `owl-rl` profiles of `rdf_infer` |
 | `numpy`, `zstandard` | >=1.26, >=0.23 (optional `[splat]` extra) | Reading SPZ and PLY splat files (`splat_inspect`, `splat_chunk`); `zstandard` is for SPZ version 4 |
+| `usd-core`, `numpy`, `pillow` | >=25.5, >=1.26, >=10 (optional `[usd]` extra) | X3D to OpenUSD SimReady and back |
+| `simready-validate`, `simready-foundation-tier-core` | >=2026.10 (optional `[simready]` extra, Python 3.12 and 3.13) | NVIDIA's validator, run as a separate program by `x3d_to_usd` and `simready_check` |
 | `saxonche` | `==12.10.1`, optional `xslt` extra | Local XSLT processing for `document_x3d` and `validate_schematron` |
 | `packaging` | `>=24`, optional `dev` extra | Dependency-constraint checks in `ci/` |
 | `playwright` | >=1.40 (optional `[render]` extra) | Headless Chromium for `render_image` / `render_current_scene` |
@@ -698,6 +718,7 @@ See the [results for seven archives](docs/roadmap.md#archive-results). The scann
 | [docs/scene-brief.md](docs/scene-brief.md) | `scene_brief`: a budgeted, trust-tiered scene description; the facets, the budget ladder, what is kept out and why, limits, what was measured |
 | [docs/scene-evidence.md](docs/scene-evidence.md) | `scene_evidence`: the quote behind a value, checked by code; the verdicts, the field forms, what is kept out, limits, what was measured |
 | [docs/splats.md](docs/splats.md) | Gaussian splats: `splat_inspect`, `splat_chunk`, the chunked envelope, the oversize verdict of `validate_x3d`, limits, what was and was not verified |
+| [docs/usd-simready.md](docs/usd-simready.md) | X3D to OpenUSD SimReady and back: tools, command line, what crosses, where a file states each fact, limits |
 
 ## External References
 

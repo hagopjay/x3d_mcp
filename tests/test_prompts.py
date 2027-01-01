@@ -30,7 +30,7 @@ def _prompt_body(mcp: FastMCP, name: str, **kwargs) -> str:
 def test_all_prompts_registered():
     mcp = _build_mcp()
     names = set(mcp._prompt_manager._prompts.keys())
-    assert names == {"build_scene", "audit_scene", "semantic_audit", "animate_scene", "convert_to_x3dom"}
+    assert names == {"build_scene", "audit_scene", "semantic_audit", "animate_scene", "make_simready", "convert_to_x3dom"}
 
 
 def test_build_scene_registered():
@@ -84,3 +84,10 @@ def test_preview_guidance_distinguishes_local_and_http_sessions():
         assert "stdio" in body and "render_image" in body
         assert "HTTP" in body and "x3dom_page" in body
     assert "reset_scene" not in _prompt_body(mcp, "audit_scene")
+
+
+def test_make_simready_asks_before_it_converts():
+    body = _prompt_body(_build_mcp(), "make_simready", path="car.x3d")
+    assert "car.x3d" in body and "Never invent" in body
+    order = ["validate_x3d", "usd_round_trip", "Ask the author", "simready_annotate_x3d", "x3d_to_usd", "simready.passed"]
+    assert [body.index(x) for x in order] == sorted(body.index(x) for x in order)

@@ -28,7 +28,7 @@ and the rest are not a validator matter in X3D, each for a stated reason:
     feature    a USD or Omniverse feature X3D 4.0 does not have (MDL, MaterialX, articulations, lidar, render products,
                texture colour space)
     engine     tied to one simulator's runtime schema (PhysX, Newton, MuJoCo, Isaac Sim, OmniGraph)
-    profile    plain X3D leaves it open, the X3D SimReady profile (draft 2) closes it, and a file that opts in is
+    profile    plain X3D leaves it open, the X3D SimReady profile (draft 3) closes it, and a file that opts in is
                checked (src/validation/simready_checks.py): provenance, thumbnail, metres, mesh form, body counts,
                semantic labels and their closed vocabularies. Counted apart from the six above
     policy     a pipeline or profile convention (names, folders, package files, mate and gripper annotation, the AIF
@@ -173,7 +173,7 @@ F = {
     "texture-large": ("file", "texture-too-large", doc(gp.tex('"huge.png"')), doc(gp.tex('"tex.png"'))),
 }
 
-# ---- the X3D SimReady profile, draft 2 (src/validation/simready_checks.py). Every scene here is also converted to USD
+# ---- the X3D SimReady profile, draft 3 (src/validation/simready_checks.py). Every scene here is also converted to USD
 # and judged by NVIDIA's validator in x3d.nvidia (q12/profile_crossing.py), so each is a physics scene the writer reads.
 MESH = f"<IndexedFaceSet coordIndex='{TET_IDX}'>{TET}</IndexedFaceSet>"
 SR_META = {"creator": "Proof Author", "license": "CC-BY-4.0", "simready:category": "Toys", "simready:qcode": "Q111"}
@@ -389,7 +389,7 @@ SR = {
     "materials/material-texture-colorspace-preview": (FEAT, None, "texture colour space (an X_ITE extension, not X3D 4.0)"),
     "materials/material-texture-maxsize": (N, "texture-large", ""),
 }
-# the X3D SimReady profile, draft 2: rules a file states in <head> meta and semantics:labels metadata
+# the X3D SimReady profile, draft 3: rules a file states in <head> meta and semantics:labels metadata
 SR.update({
     "SR.002": (PRO, "sr-thumbnail", "<meta name='Image'>, the Web3D authoring-hints name for the scene's picture"),
     "SR.003": (PRO, "sr-provenance", "author, licence, category and Q-code in <head> meta; the writer measures the rest"),
@@ -517,7 +517,7 @@ def markdown(results: dict) -> str:
           "- **Engine and policy rows are where SimReady is a profile, not a validator.** They name PhysX, Newton, MuJoCo and Isaac Sim",
           "  schemas, file and folder layouts, package files and annotation conventions.",
           "- **The profile row is kept apart on purpose.** Plain X3D does not ask for a licence, a thumbnail, metres, triangles or labels,",
-          "  so these are not mistakes in X3D. The X3D SimReady profile (draft 2, `src/validation/simready_checks.py`) defines where an",
+          "  so these are not mistakes in X3D. The X3D SimReady profile (draft 3, `src/validation/simready_checks.py`) defines where an",
           "  X3D file writes each fact, and checks a file only when it opts in with a `simready:` meta element. A file that does not opt in",
           "  is never reported. Each profile row has its proof scene pair here, and the same pair is converted to USD and judged by NVIDIA's",
           "  validator in x3d.nvidia (`q12/profile_crossing.py`), where the receipts live.",

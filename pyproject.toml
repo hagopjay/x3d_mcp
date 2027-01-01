@@ -54,6 +54,8 @@ dev = [
     "brotli>=1.2.0",     # the transfer-layer tests exercise every upload codec (see [blob])
     "zstandard>=0.23",
     "numpy>=1.26",       # the splat tests (see [splat])
+    "usd-core>=25.5",    # the OpenUSD tests (see [usd])
+    "pillow>=10",
 ]
 # Brotli and zstd uploads/downloads for the blob store (docs/transfer-layer.md). Without them
 # the store still works: br and zstd answer 415 and blobs are kept with the standard library.
@@ -81,6 +83,22 @@ render = [
 # Pinned to the MuJoCo build of the browser bridge so trials agree across runtimes.
 bridge = [
     "mujoco==3.17.0",
+]
+# X3D <-> OpenUSD SimReady (x3d_to_usd, usd_to_x3d, usd_round_trip, simready_check; docs/usd-simready.md).
+# Wheels exist for Python 3.12 to 3.14. The drop test also wants the bridge extra (MuJoCo).
+usd = [
+    "usd-core>=25.5",
+    "numpy>=1.26",
+    "pillow>=10",        # pictures that are neither PNG nor JPEG; thumbnails from a scene's own picture
+]
+# NVIDIA's validator, run as a separate program by those tools. Its packages do not support Python 3.14 yet;
+# there, install it in another environment and set X3D_MCP_SIMREADY_VALIDATE.
+simready = [
+    "usd-core>=25.5",
+    "numpy>=1.26",
+    "pillow>=10",
+    "simready-validate>=2026.10,<2027; python_version < '3.14'",
+    "simready-foundation-tier-core>=2026.10,<2027; python_version < '3.14'",
 ]
 playground = [
     "google-auth>=2.30",

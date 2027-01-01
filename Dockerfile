@@ -29,8 +29,8 @@ LABEL org.opencontainers.image.source="https://github.com/Web3DConsortium/x3d_mc
 WORKDIR /app
 COPY --from=build /wheel/ /wheel/
 # [blob] adds the brotli and zstd codecs for the blob store (docs/transfer-layer.md); [splat] adds
-# numpy for the splat tools (docs/splats.md). Runtime dependencies only (no [dev] / pytest).
-RUN python -m pip install --no-cache-dir "$(ls /wheel/*.whl)[blob,splat]" && rm -r /wheel
+# numpy for the splat tools (docs/splats.md); [usd] adds OpenUSD (docs/usd-simready.md). Runtime dependencies only (no [dev] / pytest).
+RUN python -m pip install --no-cache-dir "$(ls /wheel/*.whl)[blob,splat,usd]" && rm -r /wheel
 COPY LICENSE ./
 
 ENV PYTHONUNBUFFERED=1 MCP_TRANSPORT=streamable-http PORT=8000

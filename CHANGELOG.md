@@ -15,6 +15,12 @@
 - Resolve ROUTEs in prototype scope and distinguish free-text names from XML tokens. Refreshed the Example Archives validation results for 2026.12.18.
 - Report color-list diagnostics when libxml2 cannot complete schema validation. Partial checks never return a passing result.
 
+### Omniverse
+
+- Added `x3d_to_usd`, `usd_to_x3d`, `usd_round_trip`, `simready_check` and `simready_annotate_x3d`, the `make_simready` prompt and the command line `python -m x3d_mcp.usd`. Every model can be written as a SimReady OpenUSD asset, read back, compared with its source, judged by NVIDIA's validator and dropped on a floor in MuJoCo. USD made elsewhere comes in the same way.
+- The X3D SimReady profile is at draft 3. It adds the metadata sets `simready:physics`, `simready:nonvisual` and `simready`, and the metas `simready:forward` and `simready:colorspace`. Collision shapes are no longer judged as drawn ones when the file draws its shapes elsewhere.
+- New extras: `usd` and `simready`. The Docker image includes `usd`.
+
 ### Installation and deployment
 
 - Added the `x3d-mcp` command, `python -m x3d_mcp`, an installable wheel with standards data and a self-hosted HTTP container. The checkout launcher remains available.

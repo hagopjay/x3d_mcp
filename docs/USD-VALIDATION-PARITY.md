@@ -38,7 +38,7 @@ How to read it:
 - **Engine and policy rows are where SimReady is a profile, not a validator.** They name PhysX, Newton, MuJoCo and Isaac Sim
   schemas, file and folder layouts, package files and annotation conventions.
 - **The profile row is kept apart on purpose.** Plain X3D does not ask for a licence, a thumbnail, metres, triangles or labels,
-  so these are not mistakes in X3D. The X3D SimReady profile (draft 2, `src/validation/simready_checks.py`) defines where an
+  so these are not mistakes in X3D. The X3D SimReady profile (draft 3, `src/validation/simready_checks.py`) defines where an
   X3D file writes each fact, and checks a file only when it opts in with a `simready:` meta element. A file that does not opt in
   is never reported. Each profile row has its proof scene pair here, and the same pair is converted to USD and judged by NVIDIA's
   validator in x3d.nvidia (`q12/profile_crossing.py`), where the receipts live.

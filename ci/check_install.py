@@ -26,7 +26,7 @@ async def exercise(command, args):
         await client.initialize()
         names = {t.name for t in (await client.list_tools()).tools}
         assert {"validate_x3d", "create_geometry", "node_parents", "document_x3d",
-                "query_scene_semantics", "validate_schematron", "search_examples"} <= names
+                "query_scene_semantics", "validate_schematron", "search_examples", "simready_annotate_x3d"} <= names
 
         async def invoke(tool, **arguments):
             result = await client.call_tool(tool, arguments)

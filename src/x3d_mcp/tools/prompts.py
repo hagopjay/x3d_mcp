@@ -53,6 +53,9 @@ def register(mcp: FastMCP):
             "and semantic checks.\n\n"
             "5. **Render** trusted scenes using `render_current_scene()` over stdio or pass "
             "`get_scene()` to `x3dom_page(...)` over HTTP.\n\n"
+            "## Hand it on\n"
+            "When the model is finished, `x3d_to_usd` also writes it as a SimReady asset for NVIDIA Omniverse "
+            "(the `make_simready` prompt has the steps).\n\n"
             "## Key X3D patterns\n"
             "- **Shape** = Appearance (Material + optional Texture) + Geometry "
             "(Box, Sphere, Cylinder, IndexedFaceSet, ...)\n"
@@ -177,6 +180,27 @@ def register(mcp: FastMCP):
             "to insert a single ROUTE with full validation. Useful for fan-out "
             "(one source -> several targets) and for non-Interpolator wiring "
             "(e.g. TouchSensor.touchTime -> TimeSensor.startTime)."
+        )
+
+    @mcp.prompt()
+    def make_simready(path: str = "") -> str:
+        """Guide to turn a finished X3D model into a SimReady OpenUSD asset for NVIDIA Omniverse."""
+        return (
+            f"Turn {path or 'this X3D model'} into a SimReady OpenUSD asset for NVIDIA Omniverse and Isaac Sim.\n\n"
+            "Follow these steps:\n\n"
+            "1. **Check the source** with `validate_x3d` and `validate_semantic`, and fix what is wrong there. A fault in the X3D "
+            "becomes a fault in the USD.\n\n"
+            "2. **See what is missing:** `usd_round_trip(path=...)` writes nothing. Read `assumed` (values that were filled in), "
+            "`not_carried` and `missing_facts`.\n\n"
+            "3. **Ask the author** for what only they know: author, licence, category, the kind of thing on wikidata.org, the real "
+            "masses, and which way it faces. Never invent one. A guessed mass makes a robot learn the wrong thing.\n\n"
+            "4. **Write the answers into the X3D** with `simready_annotate_x3d`, so every later export carries them.\n\n"
+            "5. **Convert** with `x3d_to_usd(path=..., out_dir=...)`.\n\n"
+            "6. **Read the verdicts:** `simready.passed` is NVIDIA's, `read_back.agrees` says the file holds what the X3D holds, "
+            "`trial.ok` is the MuJoCo drop test. A check that did not run is not a pass. Fix the X3D, not the USD, and convert again.\n\n"
+            "7. **Report** the USD's path, the three verdicts, and everything still under `assumed` and `not_carried`.\n\n"
+            "To bring a USD in, use `usd_to_x3d`, then start at step 1 with its document. If these tools are missing, the server needs "
+            "`pip install 'x3d-mcp[usd]'`."
         )
 
     @mcp.prompt()
