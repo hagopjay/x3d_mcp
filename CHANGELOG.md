@@ -20,6 +20,10 @@
 - Pinned the bundled schemas, DTDs, X3DUOM, tooltip profile, JSON schema and ontologies to SHA-256 digests of the web3d.org copies. A weekly workflow proposes updates with test results.
 - Updated the bundled X3D 4.0 and 4.1 schemas, DTDs, X3DUOM, tooltip profile and ontologies to the web3d.org copies of 21 December 2026. The 4.1 XSD renames MultiTexture and TextureCoordinateGenerator mode values with underscores, lets HAnimJoint contain any child node and treats InlineGeometry as geometry. Cube map textures are now single texture nodes. The 21 December copies also fix the problems reported in #49. The 4.0 ontology names node-valued fields `hasGeometry` and so on, as the 4.1 draft does. The bundled files are now unmodified, so XSD validation maps the XML Signature import to the bundled W3C copy.
 
+### Cesium
+
+- Fixed `ifc_features_glb`. A property that was blank for every product (the storey, unless the caller gives the map) was written as a buffer view of length 0, which is invalid glTF and made CesiumJS drop the table; the column is now left out, and the receipt lists `columns`. Texture coordinates, vertex colours, textures, samplers and images are kept (materials pointed at textures that were gone). `extensionsUsed` and `extensionsRequired` name only what the file still contains.
+
 ### Omniverse
 
 - Added `x3d_to_usd`, `usd_to_x3d`, `usd_round_trip`, `simready_check` and `simready_annotate_x3d`, the `make_simready` prompt and the command line `python -m x3d_mcp.usd`. Every model can be written as a SimReady OpenUSD asset, read back, compared with its source, judged by NVIDIA's validator and dropped on a floor in MuJoCo. USD made elsewhere comes in the same way.

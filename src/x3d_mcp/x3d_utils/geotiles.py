@@ -113,6 +113,24 @@ def read_accessor(gltf: dict, binchunk: bytes, idx: int) -> list[tuple]:
     return [struct.unpack_from("<" + fmt * n, binchunk, base + i * stride) for i in range(a["count"])]
 
 
+def _as_float(gltf: dict, idx: int, rows: list[tuple]) -> list[tuple]:
+    """A normalized integer accessor means numbers from 0 to 1 (UNSIGNED_*) or -1 to 1 (signed)."""
+    a = gltf["accessors"][idx]
+    if not a.get("normalized"):
+        return rows
+    top = {5120: 127.0, 5121: 255.0, 5122: 32767.0, 5123: 65535.0}[a["componentType"]]
+    return [tuple(max(c / top, -1.0) for c in v) for v in rows]
+
+
+def _extensions_in(tree) -> set:
+    """The names of every extension object anywhere in a glTF tree."""
+    if isinstance(tree, list):
+        return set().union(*map(_extensions_in, tree)) if tree else set()
+    if not isinstance(tree, dict):
+        return set()
+    return set(tree.get("extensions", {})).union(*(_extensions_in(v) for k, v in tree.items() if k != "extras"))
+
+
 def _node_matrix(node: dict) -> list[list[float]]:
     if "matrix" in node:
         m = node["matrix"]
@@ -334,7 +352,9 @@ def ifc_record(extras: dict | None) -> dict | None:
 def ifc_features_glb(data: bytes, storeys: dict | None = None) -> tuple[bytes, dict]:
     """GLB with IFC node extras -> GLB with EXT_mesh_features + EXT_structural_metadata.
 
-    Node transforms are baked, primitives merged per material, triangles kept one for one. Every
+    Node transforms are baked, primitives merged per material and set of attributes, triangles kept one for one.
+    Texture coordinates, vertex colours, textures, samplers and images come along. A column that is blank for every
+    product is left out of the schema and the table: glTF has no empty buffer view, and CesiumJS cannot read one. Every
     mesh node must belong to an IFC product (itself or an ancestor carries the IFC MetadataSet);
     `receipt["mesh_nodes_without_ifc_owner"]` counts the ones that do not (they are skipped).
     `storeys` maps GlobalId -> storey name when the caller knows it (e.g. from an IFC snapshot).
@@ -353,11 +373,17 @@ def ifc_features_glb(data: bytes, storeys: dict | None = None) -> tuple[bytes, d
                 return None
             i = parent[i]
 
-    features, fid_of, by_mat = [], {}, {}
+    def values(prim, name):
+        k = prim["attributes"][name]
+        return _as_float(gltf, k, read_accessor(gltf, binchunk, k))
+
+    features, fid_of, groups = [], {}, {}
     orphans = tris_in = 0
     for i, n in enumerate(nodes):
         if "mesh" not in n or i not in world:
             continue
+        if "EXT_mesh_gpu_instancing" in n.get("extensions", {}):
+            raise ValueError(f"node {i}: EXT_mesh_gpu_instancing (its copies would be lost here; write the glb without it)")
         rec = owner(i)
         prims = gltf["meshes"][n["mesh"]]["primitives"]
         if rec is None:
@@ -375,10 +401,15 @@ def ifc_features_glb(data: bytes, storeys: dict | None = None) -> tuple[bytes, d
         for prim in prims:
             if prim.get("mode", 4) != 4:
                 raise ValueError(f"mesh {n['mesh']}: primitive mode {prim.get('mode')} (only triangles are handled)")
-            pos = read_accessor(gltf, binchunk, prim["attributes"]["POSITION"])
-            nor = read_accessor(gltf, binchunk, prim["attributes"]["NORMAL"]) if "NORMAL" in prim["attributes"] else None
+            pos = values(prim, "POSITION")
+            nor = values(prim, "NORMAL") if "NORMAL" in prim["attributes"] else None
             idx = [k[0] for k in read_accessor(gltf, binchunk, prim["indices"])] if "indices" in prim else list(range(len(pos)))
-            g = by_mat.setdefault(prim.get("material", -1), {"P": [], "N": [], "F": [], "I": []})
+            extra = tuple(sorted(k for k in prim["attributes"] if k == "COLOR_0" or k.startswith("TEXCOORD_")))
+            if "COLOR_0" in extra and gltf["accessors"][prim["attributes"]["COLOR_0"]]["type"] == "VEC3":
+                extra += ("rgb",)                                       # three and four channels cannot share an accessor
+            g = groups.setdefault((prim.get("material", -1), extra), {"P": [], "N": [], "F": [], "I": [], "X": {k: [] for k in extra if k != "rgb"}})
+            for k, rows in g["X"].items():
+                rows.extend(values(prim, k))
             base = len(g["P"])
             g["P"].extend(_xp(m, p) for p in pos)
             if nor:
@@ -422,20 +453,23 @@ def ifc_features_glb(data: bytes, storeys: dict | None = None) -> tuple[bytes, d
         return len(accs) - 1
 
     prims, tris_out = [], 0
-    for mat, g in sorted(by_mat.items()):
+    for (mat, _), g in sorted(groups.items()):
         p = {"attributes": {"POSITION": acc(g["P"], 5126, "VEC3", 34962, True),
                             "NORMAL": acc(g["N"], 5126, "VEC3", 34962),
                             "_FEATURE_ID_0": acc(g["F"], 5126, "SCALAR", 34962)},
              "indices": acc(g["I"], 5125 if len(g["P"]) > 65535 else 5123, "SCALAR", 34963), "mode": 4,
              "extensions": {"EXT_mesh_features": {"featureIds": [
                  {"featureCount": len(features), "attribute": 0, "propertyTable": 0, "label": "ifcProduct"}]}}}
+        for k, rows in g["X"].items():
+            p["attributes"][k] = acc(rows, 5126, "VEC%d" % len(rows[0]), 34962)
         if mat >= 0:
             p["material"] = mat
         prims.append(p)
         tris_out += len(g["I"]) // 3
 
     table = {}
-    for pid, key, _ in IFC_PROPS:
+    columns = [c for c in IFC_PROPS if any(str(f.get(c[1], "")) for f in features)]
+    for pid, key, _ in columns:
         blob, offs = bytearray(), [0]
         for f in features:
             blob.extend(str(f.get(key, "")).encode("utf-8"))
@@ -445,23 +479,34 @@ def ifc_features_glb(data: bytes, storeys: dict | None = None) -> tuple[bytes, d
 
     src_scene = gltf["scenes"][gltf.get("scene", 0)] if gltf.get("scenes") else {}
     out = {"asset": {"version": "2.0", "generator": "x3d_mcp ifc_features_glb"},
-           "extensionsUsed": sorted(set(gltf.get("extensionsUsed", [])) | {"EXT_mesh_features", "EXT_structural_metadata"}),
            "extensions": {"EXT_structural_metadata": {
                "schema": {"id": "ifc4_x3d", "name": "IFC4 product identity carried through X3D",
                           "classes": {"IfcElement": {"properties": {pid: {"type": "STRING", "description": d}
-                                                                    for pid, _, d in IFC_PROPS}}}},
+                                                                    for pid, _, d in columns}}}},
                "propertyTables": [{"name": "ifcProducts", "class": "IfcElement", "count": len(features),
                                    "properties": table}]}},
            "scene": 0, "scenes": [{"nodes": [0], "extras": src_scene.get("extras", {})}],
            "nodes": [{"name": "ifc_features", "mesh": 0}],
            "meshes": [{"name": "ifc_features", "primitives": prims}],
-           "materials": gltf.get("materials", []), "accessors": accs, "bufferViews": views,
-           "buffers": [{"byteLength": len(out_bin) + (-len(out_bin) % 4)}]}
-    if "extensionsRequired" in gltf:
-        out["extensionsRequired"] = gltf["extensionsRequired"]
+           "materials": gltf.get("materials", []), "accessors": accs, "bufferViews": views}
+    for key in ("textures", "samplers"):
+        if gltf.get(key):
+            out[key] = gltf[key]
+    for img in gltf.get("images", []):
+        img = dict(img)
+        if "bufferView" in img:
+            v = gltf["bufferViews"][img["bufferView"]]
+            img["bufferView"] = view(binchunk[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]])
+        out.setdefault("images", []).append(img)
+    out["buffers"] = [{"byteLength": len(out_bin) + (-len(out_bin) % 4)}]
+    used = _extensions_in(out)                                          # what is left, not what the source had
+    out["extensionsUsed"] = sorted(used)
+    if used & set(gltf.get("extensionsRequired", [])):
+        out["extensionsRequired"] = sorted(used & set(gltf["extensionsRequired"]))
     glb = write_glb(out, bytes(out_bin))
     receipt = {"features": len(features), "mesh_nodes_without_ifc_owner": orphans, "triangles_in": tris_in,
                "triangles_out": tris_out, "draw_primitives": len(prims),
+               "columns": [pid for pid, _, _ in columns],
                "classes": _count(f.get("class", "") for f in features),
                "table": [{"featureId": k, **{pid: f.get(key, "") for pid, key, _ in IFC_PROPS}}
                          for k, f in enumerate(features)]}

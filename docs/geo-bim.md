@@ -27,6 +27,8 @@ IFC4 --(x3d.loom ifc2x3d.py)--> X3D with MetadataSet name="IFC" per product
 Class `IfcElement` (schema id `ifc4_x3d`), all STRING: `globalId`, `ifcClass`, `name`, `storey`, `status`,
 `surface`, `role`, `pset`. One row per IfcProduct that owns geometry; `_FEATURE_ID_0` on every vertex is the row.
 Storey comes from the caller (`storeys_json`), because ifc2x3d's MetadataSet does not carry it.
+A column that is blank for every product is left out (the receipt's `columns` lists the ones written): glTF has no
+empty buffer view, and CesiumJS cannot read one. `getProperty` then answers `undefined`.
 
 ## Checks and what they do not prove
 

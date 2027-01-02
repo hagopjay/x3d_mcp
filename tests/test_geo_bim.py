@@ -176,6 +176,86 @@ def test_ifc_features_bakes_transforms_and_keeps_winding_under_mirror():
         assert sum(n[k] * mid[k] for k in range(3)) > 0
 
 
+def textured(glb):
+    """make_glb's box with texture coordinates, byte colours, a texture in a buffer view and an extension on its material."""
+    gltf, binb = g.read_glb(glb)
+    binb = bytearray(binb)
+
+    def add(blob, **accessor):
+        binb.extend(b"\0" * (-len(binb) % 4))
+        gltf["bufferViews"].append({"buffer": 0, "byteOffset": len(binb), "byteLength": len(blob)})
+        binb.extend(blob)
+        if accessor:
+            gltf["accessors"].append({"bufferView": len(gltf["bufferViews"]) - 1, **accessor})
+            return len(gltf["accessors"]) - 1
+        return len(gltf["bufferViews"]) - 1
+    uv = [(k / 8, 1 - k / 8) for k in range(8)]
+    at = gltf["meshes"][0]["primitives"][0]["attributes"]
+    at["TEXCOORD_0"] = add(struct.pack("<16f", *(c for v in uv for c in v)), componentType=5126, count=8, type="VEC2")
+    at["COLOR_0"] = add(bytes([255, 51, 0, 255] * 8), componentType=5121, normalized=True, count=8, type="VEC4")
+    gltf["images"] = [{"mimeType": "image/png", "bufferView": add(PNG)}]
+    gltf["samplers"], gltf["textures"] = [{"wrapS": 10497}], [{"source": 0, "sampler": 0}]
+    gltf["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"] = {"index": 0}
+    gltf["materials"][0]["extensions"] = {"KHR_materials_ior": {"ior": 1.5}}
+    gltf["extensionsUsed"] = ["KHR_materials_ior", "KHR_mesh_quantization"]
+    gltf["extensionsRequired"] = ["KHR_mesh_quantization"]
+    gltf["buffers"] = [{"byteLength": len(binb) + (-len(binb) % 4)}]
+    return g.write_glb(gltf, bytes(binb)), uv
+
+
+PNG = bytes.fromhex("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c63f8cfc0f01f0005000"
+                    "1ff89993d1d0000000049454e44ae426082")
+
+
+def test_ifc_features_leaves_out_a_column_that_is_blank_everywhere():
+    """A storey nobody gave made a buffer view of length 0: invalid glTF, and CesiumJS refuses the whole table."""
+    glb, rec = g.ifc_features_glb(make_glb(TWO))
+    gltf, _, table = read_table(glb)
+    assert all(v["byteLength"] > 0 for v in gltf["bufferViews"])
+    assert "storey" not in table and "storey" not in rec["columns"]
+    schema = gltf["extensions"]["EXT_structural_metadata"]["schema"]["classes"]["IfcElement"]["properties"]
+    assert set(schema) == set(table) == set(rec["columns"])
+    assert rec["table"][0]["storey"] == ""                                       # the receipt still names it
+
+
+def test_ifc_features_keeps_textures_coordinates_and_colours():
+    src, uv = textured(make_glb(TWO))
+    glb, rec = g.ifc_features_glb(src)
+    gltf, binb = g.read_glb(glb)
+    at = gltf["meshes"][0]["primitives"][0]["attributes"]
+    got = g.read_accessor(gltf, binb, at["TEXCOORD_0"])
+    assert len(got) == 16 and all(got[k] == pytest.approx(uv[k % 8]) for k in range(16))
+    assert g.read_accessor(gltf, binb, at["COLOR_0"])[0] == pytest.approx((1, 0.2, 0, 1))
+    tex = gltf["textures"][gltf["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]["index"]]
+    v = gltf["bufferViews"][gltf["images"][tex["source"]]["bufferView"]]
+    assert binb[v["byteOffset"]:v["byteOffset"] + v["byteLength"]] == PNG and gltf["samplers"][tex["sampler"]] == {"wrapS": 10497}
+
+
+def test_ifc_features_names_only_the_extensions_it_still_has():
+    """Everything is written as floats, so a file that still required KHR_mesh_quantization would turn viewers away for nothing."""
+    gltf, _ = g.read_glb(g.ifc_features_glb(textured(make_glb(TWO))[0])[0])
+    assert gltf["extensionsUsed"] == ["EXT_mesh_features", "EXT_structural_metadata", "KHR_materials_ior"]
+    assert "extensionsRequired" not in gltf
+
+
+def test_ifc_features_refuses_instances_it_would_lose():
+    gltf, binb = g.read_glb(make_glb(TWO))
+    gltf["nodes"][0]["extensions"] = {"EXT_mesh_gpu_instancing": {"attributes": {}}}
+    with pytest.raises(ValueError, match="EXT_mesh_gpu_instancing"):
+        g.ifc_features_glb(g.write_glb(gltf, binb))
+
+
+def test_ifc_features_does_not_merge_primitives_with_different_attributes():
+    gltf, binb = g.read_glb(textured(make_glb(TWO))[0])
+    plain = {k: v for k, v in gltf["meshes"][0]["primitives"][0]["attributes"].items() if k in ("POSITION", "NORMAL")}
+    gltf["meshes"].append({"primitives": [{**gltf["meshes"][0]["primitives"][0], "attributes": plain}]})
+    next(n for n in gltf["nodes"] if n.get("name", "").startswith("g1AAA"))["mesh"] = 1
+    out, _ = g.read_glb(g.ifc_features_glb(g.write_glb(gltf, binb))[0])
+    for p in out["meshes"][0]["primitives"]:
+        assert len({out["accessors"][a]["count"] for a in p["attributes"].values()}) == 1
+    assert sorted(len(p["attributes"]) for p in out["meshes"][0]["primitives"]) == [3, 5]
+
+
 def test_ifc_features_counts_orphans_and_refuses_non_ifc():
     _, rec = g.ifc_features_glb(make_glb(TWO, orphan=True))
     assert rec["mesh_nodes_without_ifc_owner"] == 1 and rec["features"] == 2
