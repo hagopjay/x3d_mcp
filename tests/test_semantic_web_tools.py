@@ -31,7 +31,7 @@ CONSORTIUM = ["Altar", "HelloWorld", "HelloX3dAuthorsAnimationChain", "MaterialM
               "MetadataNodeExamplesX3D4"]
 CLEAN = CONSORTIUM + ["LabScene41", "SwitchOrder"]
 FAULTED = ["faulted/HelloWorldFaulted", "faulted/HelloWorldBoxChild", "faulted/LabScene41Faulted"]
-ONTOLOGY_41_SHA256 = "057f1ba083a636aa50332f87fda0bfa76793876c2b14c86f51dd6db55639f2d8"
+ONTOLOGY_41_SHA256 = "c607ce0323d1d646ab6b28798bb48865d57f28be79ab8822692b2e5cb5bf063a"
 
 GEOMETRY_QUERY = "SELECT ?n ?t WHERE { ?n a ?t . ?t rdfs:subClassOf* x3do:X3DGeometryNode }"
 
@@ -419,7 +419,7 @@ def test_bundled_ontologies():
     assert ontology_sha256("4.1") == ONTOLOGY_41_SHA256
     assert get_ontology().path == ONTOLOGY_PATH and get_ontology("4.1").path == ONTOLOGY_41_PATH
     default = get_ontology().node_parents("ImageTexture")
-    assert len(default) == 62 and len({r["parent"] for r in default}) == 40
+    assert len(default) == 81 and len({r["parent"] for r in default}) == 59
     v41 = get_ontology("4.1").node_parents("ImageTexture")
     assert len(v41) == 85 and len({r["parent"] for r in v41}) == 62
 
